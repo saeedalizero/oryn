@@ -5,6 +5,8 @@
 - Begin a dedicated legacy Android compatibility and regression-testing cycle.
 - Expand coverage for Android 4.0.4 (API 15)+ behavior, including immersive/full-screen recovery, swipe interaction, and screen-awake lifecycle.
 - Add deterministic regression tests for 12-hour/24-hour boundaries, leap-day formatting, calendar time-zone date rollovers, and minute scheduling before/after epoch and at minute boundaries.
+- Apply one shared lifecycle policy so the minute ticker only runs while the clock view is attached and its window is visible; cover all attached/hidden states with unit tests.
+- Verify that date formatting falls back safely to the device's default locale when no explicit locale is supplied.
 - Keep API-specific behavior guarded and preserve the lightweight Java-only runtime.
 
 ## 0.6.0 — published
