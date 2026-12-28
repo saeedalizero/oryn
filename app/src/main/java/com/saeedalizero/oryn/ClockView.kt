@@ -416,8 +416,8 @@ class ClockView(context: Context) : View(context) {
                     val angle = i * Math.PI / 6.0
                     setFill(faceColor)
                     drawCircle(canvas,
-                        centerX + (37f * unit * sin(angle)).toFloat(),
-                        centerY - (37f * unit * cos(angle)).toFloat(),
+                        centerX + 37f * unit * sin(angle).toFloat(),
+                        centerY - 37f * unit * cos(angle).toFloat(),
                         (if (i % 3 == 0) 1.8f else .8f) * unit)
                 }
             }
@@ -602,7 +602,6 @@ class ClockView(context: Context) : View(context) {
             }
         }
 
-        canvas.restore()
         paint.reset()
         paint.isAntiAlias = true
         paint.color = if (!analog && layout == 8) accent else dateColor
@@ -610,6 +609,7 @@ class ClockView(context: Context) : View(context) {
         paint.textSize = 6f * unit
         paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
         canvas.drawText(dateLabel, dateX, dateY, paint)
+        canvas.restore()
         drawThemeButton(canvas, w)
         if (showOverlay && System.currentTimeMillis() < toastUntil) {
             drawToast(canvas, w, h, index)
