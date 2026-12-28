@@ -65,6 +65,20 @@ public final class MainActivity extends Activity {
                 if (url == null || url.startsWith("file:") || "about:blank".equals(url)) {
                     return false;
                 }
+                if (url.startsWith("oryn-share:")) {
+                    try {
+                        String shareText = Uri.decode(url.substring("oryn-share:".length()));
+                        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                        shareIntent.setType("text/plain");
+                        shareIntent.putExtra(Intent.EXTRA_SUBJECT, "ORYN");
+                        shareIntent.putExtra(Intent.EXTRA_TEXT, shareText);
+                        startActivity(Intent.createChooser(shareIntent, "Share ORYN"));
+                    } catch (ActivityNotFoundException exception) {
+                        Toast.makeText(MainActivity.this, "No sharing app is available.",
+                                Toast.LENGTH_LONG).show();
+                    }
+                    return true;
+                }
                 if (url.startsWith("https:") || url.startsWith("http:")
                         || url.startsWith("mailto:") || url.startsWith("sms:")) {
                     try {

@@ -333,8 +333,8 @@ $('up').onclick=function(){msg('Checking...');var r=new XMLHttpRequest(),fail='C
   msg(n>0?'Version '+v.replace(/[<>&]/g,'')+' is available. <a href="'+REPO+'/releases/latest">Get it</a>':'You are up to date.')};
  try{r.open('GET','https://api.github.com/repos/saeedalizero/oryn/releases/latest',true);r.send()}catch(e){msg(fail)}};
 $('sh').onclick=function(){var t='Try ORYN, a full-screen clock: '+REPO;
- if(navigator.share){navigator.share({title:'ORYN',text:t,url:REPO});return}
- $('so').innerHTML='<a href="mailto:?subject=Oryn&body='+encodeURIComponent(t)+'">Email</a> <a href="sms:?body='+encodeURIComponent(t)+'">SMS</a> <a href="#" onclick="prompt(\'Copy this link\',REPO);return false">Copy link</a>'};
+ if(navigator.share){try{navigator.share({title:'ORYN',text:t,url:REPO});return}catch(e){}}
+ window.location.href='oryn-share:'+encodeURIComponent(t)};
 $('gh').onclick=function(){window.location.href=REPO};
 tick();resize();loop();
 </script></body></html>
