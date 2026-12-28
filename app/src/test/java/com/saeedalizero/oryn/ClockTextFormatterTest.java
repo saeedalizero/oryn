@@ -58,6 +58,22 @@ public class ClockTextFormatterTest {
     }
 
     @Test
+    public void nextMinuteDelayIsSixtySecondsAtMinuteBoundary() {
+        assertEquals(60_000L, ClockTextFormatter.millisUntilNextMinute(0L));
+    }
+
+    @Test
+    public void nextMinuteDelayAccountsForElapsedMilliseconds() {
+        assertEquals(29_877L,
+                ClockTextFormatter.millisUntilNextMinute(12L * 60_000L + 30_123L));
+    }
+
+    @Test
+    public void nextMinuteDelayIsOneMillisecondBeforeBoundary() {
+        assertEquals(1L, ClockTextFormatter.millisUntilNextMinute(59_999L));
+    }
+
+    @Test
     public void dateFormatUsesTheProvidedLocaleAndCalendarTimeZone() {
         assertEquals("Thursday, 1 January 2026",
                 ClockTextFormatter.formatDate(timeAt(0, 0), Locale.US));
