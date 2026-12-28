@@ -132,4 +132,16 @@ public class ClockTextFormatterTest {
         assertEquals(60_000L, ClockTextFormatter.millisUntilNextMinute(60_000L));
         assertEquals(59_999L, ClockTextFormatter.millisUntilNextMinute(60_001L));
     }
+    @Test
+    public void dateFormattingUsesDefaultLocaleWhenLocaleIsNull() {
+        Locale originalDefault = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.US);
+            assertEquals("Thursday, 1 January 2026",
+                    ClockTextFormatter.formatDate(timeAt(0, 0), null));
+        } finally {
+            Locale.setDefault(originalDefault);
+        }
+    }
+
 }
