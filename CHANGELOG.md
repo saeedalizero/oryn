@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.6.0 — in development
+## 0.7.0 — in development
+
+- Begin a dedicated legacy Android compatibility and regression-testing cycle.
+- Expand coverage for Android 4.0.4 (API 15)+ behavior, including immersive/full-screen recovery, swipe interaction, and screen-awake lifecycle.
+- Add regression checks for 12-hour/24-hour time, localized date formatting, date/time-zone changes, and lifecycle resynchronization.
+- Keep API-specific behavior guarded and preserve the lightweight Java-only runtime.
+
+## 0.6.0 — published
 
 - Apply one shared responsive text-sizing policy across the clock layouts.
 - Fit stacked hour/minute labels inside the available content width on compact screens.
