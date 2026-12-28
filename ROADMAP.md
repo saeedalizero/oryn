@@ -75,8 +75,8 @@ This roadmap describes the progression from the published 0.9.0 release to the 1
 **Status: In progress**
 
 - First stable ORYN release after the 0.9.0 feature-freeze milestone.
-- Deliver the planned expanded clock-face experience (target: 100+ watch faces).
-- Integrate the separately prepared HTML clock / screen-saver experience at this milestone, not in earlier 0.x releases.
+- Deliver 100+ built-in watch faces. The first implementation adds 100 unique layout/palette combinations: four layout families and 25 curated palettes.\n- Verify every face is reachable by swipe, has a unique accessible name, and renders without clipping on compact and wide screens.
+- Integrate the separately prepared HTML clock / screen-saver experience at this milestone, not in earlier 0.x releases. The original HTML source must be available in the repository or reattached before integration can be completed.
 - Publish final documentation, compatibility notes, and a signed stable APK.
 - Confirm the stable release is installable on Android 4.0.4+ and upgrade-compatible with the preceding signed release.
 

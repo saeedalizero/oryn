@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 — in development
+
+- Add the first 100-face catalog foundation, combining four clock layout families with 25 curated color palettes.
+- Add stable face names and accessibility descriptions for every catalog entry.
+- Add unit tests covering catalog size, unique face names, all layout/palette combinations, and palette uniqueness.
+- Preserve Android 4.0.4 (API 15)+ support; HTML clock integration and final device validation remain in progress.
+
 ## 0.9.0 — published
 
 - Add an optional background check for the latest stable GitHub release, throttled to once per 24 hours after a successful check.

@@ -1,6 +1,6 @@
 # Legacy Android QA Checklist
 
-Use this checklist for the 0.9.0 final-compatibility pass and repeat it for later releases.
+Use this checklist for the 1.0.0 final-compatibility pass and repeat it for later releases.
 
 ## Install and update
 
@@ -25,7 +25,7 @@ Use this checklist for the 0.9.0 final-compatibility pass and repeat it for late
 - [ ] Hide/show the app window and confirm the minute ticker resumes only while visible.
 - [ ] Close the activity and confirm its ticker and time-change receiver are detached.
 
-## Layouts, themes, and gestures
+## Watch faces, layouts, themes, and gestures\n\n- [ ] Swipe through all 100 watch faces and verify navigation wraps correctly in both directions.\n- [ ] Confirm all four layout families and 25 palettes render and remain legible.\n- [ ] Confirm each watch face exposes a distinct accessibility description.
 
 - [ ] Swipe left through all four clock layouts and all four palettes.
 - [ ] Swipe right and confirm navigation returns through the same sequence.

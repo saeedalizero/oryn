@@ -14,7 +14,7 @@ A minimal, full-screen clock for older Android devices. ORYN shows only the curr
 ## What it does
 
 - Displays the current time and date in a distraction-free, full-screen view.
-- Swipe left or right to change the clock design and theme.
+- Swipe left or right to explore **100 built-in watch faces** across four layout families and 25 curated palettes.
 - Keeps the display awake while ORYN is open.
 - The clock works offline; an optional background check looks for new GitHub releases when internet is available.
 - A new-version dialog offers **Update** or **Skip this version**. Skipping is remembered until a newer version is published. Updates are never forced and the clock remains usable.
@@ -46,7 +46,7 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Releases
 
-The latest published release is **0.9.0**. Version **1.0.0** is the next milestone and remains reserved for the stable release.
+The latest published release is **0.9.0**. Version **1.0.0** is in development; its signed stable release will follow the final compatibility and HTML integration checks.
 
 **Published releases with signed APKs:** [v0.1.0](https://github.com/saeedalizero/oryn/releases/tag/v0.1.0), [v0.2.0](https://github.com/saeedalizero/oryn/releases/tag/v0.2.0), [v0.3.0](https://github.com/saeedalizero/oryn/releases/tag/v0.3.0), [v0.4.0](https://github.com/saeedalizero/oryn/releases/tag/v0.4.0), [v0.5.0](https://github.com/saeedalizero/oryn/releases/tag/v0.5.0), [v0.6.0](https://github.com/saeedalizero/oryn/releases/tag/v0.6.0), [v0.7.0](https://github.com/saeedalizero/oryn/releases/tag/v0.7.0), [v0.8.0](https://github.com/saeedalizero/oryn/releases/tag/v0.8.0), and [v0.9.0](https://github.com/saeedalizero/oryn/releases/tag/v0.9.0).
 
@@ -73,7 +73,7 @@ See the detailed [ORYN Development Roadmap](ROADMAP.md) for milestone scope, sta
 - [x] 0.7.0 — legacy Android regression coverage for time formats, date/time-zone boundaries, and minute scheduling
 - [x] 0.8.0 — release-candidate readiness, compatibility QA and signing checks
 - [x] 0.9.0 — optional non-forced update prompt, semantic version checks and final compatibility safeguards
-- [ ] **1.0.0 — stable release with 100+ watch faces**
+- [ ] **1.0.0 — stable release with 100+ watch faces and the HTML clock experience**
 
 ## Contributing
 
