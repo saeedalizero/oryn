@@ -10,7 +10,7 @@ assert.equal([...html.matchAll(/(?:^|[,{])\s*(\d+):\s*\['[^']+','[^']+','[^']+'\
 assert.equal(Number(script.match(/N=(\d+)/)[1]),56);
 const ps=script.indexOf("var FACE_PROFILES="),pe=script.indexOf("];",ps)+2,profileText=script.slice(ps,pe);
 const profiles=Function(profileText.replace("var FACE_PROFILES=","return ")+";")();assert.equal(profiles.length,56);
-const ms=script.indexOf("function clockMetrics("),me=script.indexOf("}",ms)+1;
+const ms=script.indexOf("function clockMetrics("),me=script.indexOf("\n}",ms)+2;
 const metric=Function(profileText+"\n"+script.slice(ms,me)+"\nreturn clockMetrics;")();
 const viewports=[[360,800],[320,568],[320,480],[800,360],[640,240],[854,480],[1280,800],[480,400],[320,160],[240,320],[360,360],[1080,2400],[1920,1080]];
 for(const [w,h] of viewports)for(let p=0;p<56;p++){const m=metric(w,h,p),x=m.extentX*m.unit,y=m.extentY*m.unit;assert.ok(m.centerX-x>=m.margin-.1&&m.centerX+x<=w-m.margin+.1&&m.centerY-y>=m.top-.1&&m.centerY+y<=m.dateY-m.bottom+.1,"face "+p+" at "+w+"x"+h)}
