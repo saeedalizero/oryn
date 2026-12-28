@@ -51,11 +51,12 @@ This roadmap describes the progression from the published 0.7.0 release through 
 ### 0.8.0 — Release-candidate preparation
 **Status: In progress**
 
-- Add a repeatable CI release-readiness check for minimum SDK, application ID, version metadata, legacy v1 APK signing, and the no-permissions manifest.
-- Create a practical legacy-device QA checklist covering install/update, display, interaction, time/date, locale, and lifecycle behavior.
-- Review app startup, redraw frequency, memory allocations, and idle behavior.
-- Verify all clock layouts, palettes, date formats, and swipe navigation.
-- Review accessibility content descriptions, text scaling behavior, and contrast.
+- Run a shared release-readiness script from both normal Android CI and the signed-release workflow.
+- Validate minimum SDK 15, fixed application ID, semantic version metadata, positive version code, v1/v2 APK signing, launcher activity, and a permission-free manifest before release.
+- Maintain a repeatable legacy-device QA checklist for clean install, in-place signed update, full-screen behavior, layouts, palettes, gestures, time/date, locale, lifecycle, and screen-awake behavior.
+- Apply a shared lifecycle policy so the minute ticker is scheduled only while the clock view is attached and its window is visible.
+- Review app startup, redraw frequency, memory allocations, idle behavior, and accessibility descriptions.
+- Verify all clock layouts, palettes, date formats, text scaling, contrast, and swipe navigation.
 - Audit manifest entries, permissions, build configuration, and release signing.
 
 ### 0.9.0 — Feature freeze and final compatibility

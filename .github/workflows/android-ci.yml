@@ -46,6 +46,9 @@ jobs:
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
+      - name: Verify release readiness
+        run: bash scripts/verify-release-readiness.sh
+
       - name: Build debug and release APKs
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug assembleRelease
 

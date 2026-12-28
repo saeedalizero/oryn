@@ -43,7 +43,8 @@ public final class ClockView extends View {
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
-            if (!attached || getWindowVisibility() != View.VISIBLE) {
+            if (!ClockLifecyclePolicy.shouldScheduleMinuteTicker(
+                    attached, getWindowVisibility() == View.VISIBLE)) {
                 return;
             }
             updateTime();
@@ -199,7 +200,8 @@ public final class ClockView extends View {
     @Override
     protected void onWindowVisibilityChanged(int visibility) {
         super.onWindowVisibilityChanged(visibility);
-        if (visibility == View.VISIBLE && attached) {
+        if (ClockLifecyclePolicy.shouldScheduleMinuteTicker(
+                attached, visibility == View.VISIBLE)) {
             refreshTimeAndSchedule();
         } else {
             handler.removeCallbacks(ticker);
@@ -208,7 +210,8 @@ public final class ClockView extends View {
 
     private void scheduleNextMinute() {
         handler.removeCallbacks(ticker);
-        if (!attached || getWindowVisibility() != View.VISIBLE) {
+        if (!ClockLifecyclePolicy.shouldScheduleMinuteTicker(
+                attached, getWindowVisibility() == View.VISIBLE)) {
             return;
         }
         long delay = ClockTextFormatter.millisUntilNextMinute(System.currentTimeMillis());
