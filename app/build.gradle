@@ -2,6 +2,11 @@ plugins {
     id "com.android.application"
 }
 
+def releaseKeystorePath = System.getenv("ORYN_KEYSTORE_PATH")
+def releaseStorePassword = System.getenv("ORYN_STORE_PASSWORD")
+def releaseKeyAlias = System.getenv("ORYN_KEY_ALIAS")
+def releaseKeyPassword = System.getenv("ORYN_KEY_PASSWORD")
+
 android {
     namespace "com.saeedalizero.oryn"
     compileSdk 36
@@ -12,6 +17,17 @@ android {
         targetSdk 36
         versionCode 1
         versionName "0.1.0"
+    }
+
+    signingConfigs {
+        release {
+            if (releaseKeystorePath) {
+                storeFile file(releaseKeystorePath)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
     }
 
     compileOptions {
@@ -27,6 +43,9 @@ android {
         release {
             minifyEnabled false
             shrinkResources false
+            if (releaseKeystorePath && releaseStorePassword && releaseKeyAlias && releaseKeyPassword) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }
