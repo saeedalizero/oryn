@@ -1,0 +1,311 @@
+package com.saeedalizero.oryn;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
+import android.view.View;
+import android.os.Handler;
+import android.text.format.DateFormat;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+
+public final class ClockView extends View {
+    private static final int STYLE_COUNT = 4;
+    private static final int THEME_COUNT = 4;
+    private static final int PAGE_COUNT = STYLE_COUNT * THEME_COUNT;
+
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Handler handler = new Handler();
+    private final GestureDetector gestures;
+    private final SimpleDateFormat dateFormat =
+            new SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault());
+
+    private int page = 0;
+    private String timeText = "";
+    private String dateText = "";
+
+    private final Runnable ticker = new Runnable() {
+        @Override
+        public void run() {
+            updateTime();
+            invalidate();
+            handler.postDelayed(this, 1000L);
+        }
+    };
+
+    private static final class Palette {
+        final int background;
+        final int foreground;
+        final int secondary;
+        final int accent;
+        final int surface;
+
+        Palette(int background, int foreground, int secondary, int accent, int surface) {
+            this.background = background;
+            this.foreground = foreground;
+            this.secondary = secondary;
+            this.accent = accent;
+            this.surface = surface;
+        }
+    }
+
+    private static final Palette[] PALETTES = new Palette[] {
+            new Palette(0xFF101116, 0xFFF4F1EA, 0xFFAAAAB4, 0xFFAFC8FF, 0xFF20232D),
+            new Palette(0xFFF2EDE4, 0xFF24211E, 0xFF77716A, 0xFFAD563D, 0xFFE5DCCE),
+            new Palette(0xFF171326, 0xFFF4F0FF, 0xFFB9B1CC, 0xFFD3B7FF, 0xFF2B2440),
+            new Palette(0xFF050607, 0xFFF6F7F8, 0xFF8E969D, 0xFF9CE7D4, 0xFF151A1D)
+    };
+
+    public ClockView(Context context) {
+        super(context);
+        setFocusable(true);
+        setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+
+        gestures = new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDown(MotionEvent event) {
+                return true;
+            }
+
+            @Override
+            public boolean onFling(MotionEvent first, MotionEvent second,
+                                   float velocityX, float velocityY) {
+                if (first == null || second == null) {
+                    return false;
+                }
+
+                float distanceX = second.getX() - first.getX();
+                float distanceY = second.getY() - first.getY();
+
+                if (Math.abs(distanceX) > Math.abs(distanceY)
+                        && Math.abs(distanceX) > 64f
+                        && Math.abs(velocityX) > 80f) {
+                    if (distanceX < 0f) {
+                        showNext();
+                    } else {
+                        showPrevious();
+                    }
+                    return true;
+                }
+                return false;
+            }
+        });
+
+        updateTime();
+    }
+
+    private void showNext() {
+        page = (page + 1) % PAGE_COUNT;
+        invalidate();
+    }
+
+    private void showPrevious() {
+        page = (page - 1 + PAGE_COUNT) % PAGE_COUNT;
+        invalidate();
+    }
+
+    private void updateTime() {
+        Calendar now = Calendar.getInstance();
+        boolean use24Hour = DateFormat.is24HourFormat(getContext());
+        int hour = now.get(Calendar.HOUR_OF_DAY);
+        int minute = now.get(Calendar.MINUTE);
+
+        if (use24Hour) {
+            timeText = twoDigits(hour) + ":" + twoDigits(minute);
+        } else {
+            int displayHour = hour % 12;
+            if (displayHour == 0) {
+                displayHour = 12;
+            }
+            timeText = twoDigits(displayHour) + ":" + twoDigits(minute)
+                    + (hour < 12 ? " AM" : " PM");
+        }
+
+        dateText = dateFormat.format(now.getTime());
+    }
+
+    private String twoDigits(int value) {
+        return value < 10 ? "0" + value : String.valueOf(value);
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        handler.removeCallbacks(ticker);
+        handler.post(ticker);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        handler.removeCallbacks(ticker);
+        super.onDetachedFromWindow();
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        return gestures.onTouchEvent(event) || super.onTouchEvent(event);
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+
+        Palette palette = PALETTES[(page / STYLE_COUNT) % THEME_COUNT];
+        canvas.drawColor(palette.background);
+
+        int style = page % STYLE_COUNT;
+        switch (style) {
+            case 1:
+                drawStacked(canvas, palette);
+                break;
+            case 2:
+                drawAnalog(canvas, palette);
+                break;
+            case 3:
+                drawSplit(canvas, palette);
+                break;
+            default:
+                drawDigital(canvas, palette);
+                break;
+        }
+    }
+
+    private void configureText(float size, int color, Paint.Align align) {
+        paint.reset();
+        paint.setAntiAlias(true);
+        paint.setColor(color);
+        paint.setTextAlign(align);
+        paint.setTextSize(size);
+        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+    }
+
+    private void drawDigital(Canvas canvas, Palette palette) {
+        float width = getWidth();
+        float height = getHeight();
+        float timeSize = Math.min(width * 0.205f, height * 0.19f);
+
+        configureText(timeSize, palette.foreground, Paint.Align.CENTER);
+        canvas.drawText(timeText, width / 2f, height * 0.51f, paint);
+
+        drawDate(canvas, palette, height * 0.51f + timeSize * 0.62f);
+        drawAccent(canvas, palette, width / 2f, height * 0.51f + timeSize * 0.95f, width * 0.12f);
+    }
+
+    private void drawStacked(Canvas canvas, Palette palette) {
+        float width = getWidth();
+        float height = getHeight();
+        String[] parts = timeText.split(":");
+        String hours = parts.length > 0 ? parts[0] : timeText;
+        String minutes = parts.length > 1 ? parts[1].replaceAll("[^0-9].*", "") : "";
+
+        float size = Math.min(width * 0.30f, height * 0.22f);
+        configureText(size, palette.foreground, Paint.Align.CENTER);
+        canvas.drawText(hours, width / 2f, height * 0.43f, paint);
+        canvas.drawText(minutes, width / 2f, height * 0.65f, paint);
+
+        if (timeText.endsWith("AM") || timeText.endsWith("PM")) {
+            configureText(Math.max(14f, size * 0.16f), palette.accent, Paint.Align.CENTER);
+            canvas.drawText(timeText.substring(timeText.length() - 2),
+                    width / 2f, height * 0.70f, paint);
+        }
+        drawDate(canvas, palette, height * 0.79f);
+    }
+
+    private void drawAnalog(Canvas canvas, Palette palette) {
+        float width = getWidth();
+        float height = getHeight();
+        float cx = width / 2f;
+        float cy = height * 0.43f;
+        float radius = Math.min(width * 0.34f, height * 0.25f);
+
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(Math.max(2f, radius * 0.012f));
+        paint.setColor(palette.surface);
+        canvas.drawCircle(cx, cy, radius, paint);
+
+        paint.setStrokeWidth(Math.max(2f, radius * 0.018f));
+        paint.setColor(palette.accent);
+        for (int i = 0; i < 12; i++) {
+            double angle = Math.PI * 2.0 * i / 12.0 - Math.PI / 2.0;
+            float inner = radius * (i % 3 == 0 ? 0.82f : 0.88f);
+            float outer = radius * 0.94f;
+            canvas.drawLine(
+                    cx + (float) Math.cos(angle) * inner,
+                    cy + (float) Math.sin(angle) * inner,
+                    cx + (float) Math.cos(angle) * outer,
+                    cy + (float) Math.sin(angle) * outer,
+                    paint);
+        }
+
+        Calendar now = Calendar.getInstance();
+        float minute = now.get(Calendar.MINUTE);
+        float hour = now.get(Calendar.HOUR) + minute / 60f;
+        float minuteAngle = (float) (Math.PI * 2.0 * minute / 60.0 - Math.PI / 2.0);
+        float hourAngle = (float) (Math.PI * 2.0 * hour / 12.0 - Math.PI / 2.0);
+
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setColor(palette.foreground);
+        paint.setStrokeWidth(Math.max(5f, radius * 0.035f));
+        canvas.drawLine(cx, cy,
+                cx + (float) Math.cos(hourAngle) * radius * 0.48f,
+                cy + (float) Math.sin(hourAngle) * radius * 0.48f, paint);
+
+        paint.setColor(palette.accent);
+        paint.setStrokeWidth(Math.max(3f, radius * 0.018f));
+        canvas.drawLine(cx, cy,
+                cx + (float) Math.cos(minuteAngle) * radius * 0.72f,
+                cy + (float) Math.sin(minuteAngle) * radius * 0.72f, paint);
+
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(palette.accent);
+        canvas.drawCircle(cx, cy, Math.max(5f, radius * 0.035f), paint);
+
+        drawDate(canvas, palette, height * 0.80f);
+    }
+
+    private void drawSplit(Canvas canvas, Palette palette) {
+        float width = getWidth();
+        float height = getHeight();
+        String[] parts = timeText.split(":");
+        String hours = parts.length > 0 ? parts[0] : timeText;
+        String minutes = parts.length > 1 ? parts[1].replaceAll("[^0-9].*", "") : "";
+        float centerY = height * 0.49f;
+        float size = Math.min(width * 0.22f, height * 0.20f);
+
+        RectF left = new RectF(width * 0.08f, centerY - size * 0.72f,
+                width * 0.47f, centerY + size * 0.72f);
+        RectF right = new RectF(width * 0.53f, centerY - size * 0.72f,
+                width * 0.92f, centerY + size * 0.72f);
+
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(palette.surface);
+        canvas.drawRoundRect(left, size * 0.22f, size * 0.22f, paint);
+        canvas.drawRoundRect(right, size * 0.22f, size * 0.22f, paint);
+
+        configureText(size * 0.78f, palette.foreground, Paint.Align.CENTER);
+        canvas.drawText(hours, left.centerX(), centerY + size * 0.27f, paint);
+        canvas.drawText(minutes, right.centerX(), centerY + size * 0.27f, paint);
+
+        drawDate(canvas, palette, height * 0.68f);
+    }
+
+    private void drawDate(Canvas canvas, Palette palette, float y) {
+        float size = Math.min(18f * getResources().getDisplayMetrics().scaledDensity,
+                getWidth() * 0.045f);
+        configureText(size, palette.secondary, Paint.Align.CENTER);
+        canvas.drawText(dateText, getWidth() / 2f, y, paint);
+    }
+
+    private void drawAccent(Canvas canvas, Palette palette, float cx, float cy, float width) {
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(palette.accent);
+        canvas.drawRoundRect(new RectF(cx - width / 2f, cy, cx + width / 2f, cy + 4f),
+                4f, 4f, paint);
+    }
+}
