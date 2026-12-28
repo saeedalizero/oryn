@@ -1,0 +1,90 @@
+# ORYN Development Roadmap
+
+This roadmap describes the planned progression from the current 0.5.0 development cycle to the 1.0.0 stable release.
+
+## Release principles
+
+- Keep **Android 4.0.4 (API 15)+** support as a core requirement throughout the 0.x releases.
+- Keep ORYN lightweight, offline-first, permission-free, and focused on the clock experience.
+- Ship incremental versions in order: 0.5.0, 0.6.0, 0.7.0, 0.8.0, and 0.9.0.
+- Do not use version 1.0.0 before the explicit stable-release milestone.
+- Every release candidate must pass Android CI and include a signed APK built with the project's established signing key.
+- Features must be tested against the minimum supported Android API; newer visual effects must degrade gracefully on older devices.
+
+## Milestones
+
+### 0.4.0 — Legacy interaction and lifecycle reliability
+**Status: Complete**
+
+- Density-aware horizontal swipe thresholds.
+- Refresh the displayed time when the activity returns to the foreground.
+- Stop the minute ticker while the clock view is hidden and resume it when visible.
+- Add gesture regression tests and preserve API 15 compatibility.
+
+### 0.5.0 — Rendering efficiency and clock draw-state optimization
+**Status: In progress**
+
+- Let Android use hardware-accelerated Canvas rendering where supported instead of forcing software rendering.
+- Cache typeface and formatted hour, minute, and AM/PM values between clock updates.
+- Avoid repeated string parsing and unnecessary drawing-object allocations.
+- Keep analog and digital layouts synchronized to the same time snapshot.
+- Add focused formatter tests and verify all existing clock layouts and palettes remain unchanged.
+
+### 0.6.0 — Visual consistency and interaction polish
+**Status: Planned**
+
+- Review typography scale, spacing, alignment, and visual balance across all four clock layouts.
+- Make palette contrast and date-label readability consistent on small and large screens.
+- Review swipe feedback and transitions without making navigation feel slower on legacy devices.
+- Check portrait, landscape, and unusual aspect ratios; avoid clipping and overlapping text.
+- Add screenshot/manual QA notes for each layout and palette combination.
+
+### 0.7.0 — Legacy Android compatibility and regression testing
+**Status: Planned**
+
+- Run focused compatibility checks for Android 4.0.4 (API 15) and representative intermediate Android versions.
+- Verify full-screen behavior, navigation-bar handling, touch gestures, screen-awake behavior, and lifecycle recovery.
+- Test 12-hour and 24-hour formats, locale-sensitive dates, daylight/time-zone changes, and date rollovers.
+- Add regression tests for any defects discovered during device testing.
+- Keep newer API calls guarded and avoid adding unsupported runtime dependencies.
+
+### 0.8.0 — Release-candidate preparation
+**Status: Planned**
+
+- Review app startup, redraw frequency, memory allocations, and idle behavior.
+- Verify all clock layouts, palettes, date formats, and swipe navigation.
+- Review accessibility content descriptions, text scaling behavior, and contrast.
+- Audit manifest entries, permissions, build configuration, and release signing.
+- Improve installation/update guidance and document known limitations.
+
+### 0.9.0 — Feature freeze and final compatibility
+**Status: Planned**
+
+- Freeze the feature set; accept only fixes, compatibility improvements, and release blockers.
+- Complete the final API 15+ regression checklist.
+- Verify upgrade installation over the previous signed release using the same application ID and signing key.
+- Validate clean install, update install, offline behavior, and operation after device time/time-zone changes.
+- Produce a release-candidate build and resolve all high-priority defects before 1.0.0.
+
+### 1.0.0 — Stable release
+**Status: Reserved**
+
+- First stable ORYN release after the 0.9.0 feature-freeze milestone.
+- Deliver the planned expanded clock-face experience (target: 100+ watch faces).
+- Integrate the separately prepared HTML clock / screen-saver experience at this milestone, not in earlier 0.x releases.
+- Publish final documentation, compatibility notes, and a signed stable APK.
+- Confirm the stable release is installable on Android 4.0.4+ and upgrade-compatible with the preceding signed release.
+
+## Definition of done for each version
+
+A milestone is not complete merely because code has been written. Before marking a version complete:
+
+1. Android CI must pass, including unit tests and APK assembly.
+2. The affected layouts and interactions must be checked for regressions.
+3. Minimum-SDK compatibility must be preserved or explicitly verified.
+4. README and changelog must reflect what actually shipped.
+5. The release must include a verified signed APK; only then should the milestone be marked **Complete**.
+
+## Release automation
+
+Merges/pushes to `main` trigger the **Publish GitHub Release** workflow. The workflow reads `versionName` from `app/build.gradle`, builds a signed APK using the configured repository secrets, and publishes the matching version tag and GitHub Release. Version numbers are advanced in the development change itself; the release workflow does not silently invent the next milestone version.
