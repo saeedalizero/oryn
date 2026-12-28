@@ -1,12 +1,12 @@
 # ORYN Development Roadmap
 
-This roadmap describes the planned progression from the current 0.5.0 development cycle to the 1.0.0 stable release.
+This roadmap describes the progression from the published 0.5.0 release through the 1.0.0 stable release.
 
 ## Release principles
 
 - Keep **Android 4.0.4 (API 15)+** support as a core requirement throughout the 0.x releases.
 - Keep ORYN lightweight, offline-first, permission-free, and focused on the clock experience.
-- Ship incremental versions in order: 0.5.0, 0.6.0, 0.7.0, 0.8.0, and 0.9.0.
+- Ship incremental versions in order: 0.6.0, 0.7.0, 0.8.0, and 0.9.0.
 - Do not use version 1.0.0 before the explicit stable-release milestone.
 - Every release candidate must pass Android CI and include a signed APK built with the project's established signing key.
 - Features must be tested against the minimum supported Android API; newer visual effects must degrade gracefully on older devices.
@@ -14,7 +14,7 @@ This roadmap describes the planned progression from the current 0.5.0 developmen
 ## Milestones
 
 ### 0.4.0 — Legacy interaction and lifecycle reliability
-**Status: Complete**
+**Status: Complete — published with signed APK**
 
 - Density-aware horizontal swipe thresholds.
 - Refresh the displayed time when the activity returns to the foreground.
@@ -22,16 +22,16 @@ This roadmap describes the planned progression from the current 0.5.0 developmen
 - Add gesture regression tests and preserve API 15 compatibility.
 
 ### 0.5.0 — Rendering efficiency and clock draw-state optimization
-**Status: In progress**
+**Status: Complete — published with signed APK**
 
 - Let Android use hardware-accelerated Canvas rendering where supported instead of forcing software rendering.
 - Cache typeface and formatted hour, minute, and AM/PM values between clock updates.
 - Avoid repeated string parsing and unnecessary drawing-object allocations.
 - Keep analog and digital layouts synchronized to the same time snapshot.
-- Add focused formatter tests and verify all existing clock layouts and palettes remain unchanged.
+- Add focused formatter tests and preserve existing clock layouts and palettes.
 
 ### 0.6.0 — Visual consistency and interaction polish
-**Status: Planned**
+**Status: In progress**
 
 - Review typography scale, spacing, alignment, and visual balance across all four clock layouts.
 - Make palette contrast and date-label readability consistent on small and large screens.
