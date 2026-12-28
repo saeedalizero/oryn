@@ -96,4 +96,40 @@ public class ClockTextFormatterTest {
         assertEquals("Thursday, 1 January 2026",
                 ClockTextFormatter.formatDate(timeAt(0, 0), Locale.US));
     }
+
+    @Test
+    public void dateFormattingHandlesLeapDay() {
+        Calendar leapDay = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.US);
+        leapDay.clear();
+        leapDay.set(2024, Calendar.FEBRUARY, 29, 23, 59, 0);
+        assertEquals("Thursday, 29 February 2024",
+                ClockTextFormatter.formatDate(leapDay, Locale.UK));
+    }
+
+    @Test
+    public void dateFormattingUsesCalendarTimeZoneAcrossDateBoundary() {
+        Calendar utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.US);
+        utc.clear();
+        utc.set(2026, Calendar.JANUARY, 1, 0, 30, 0);
+
+        Calendar pacific = Calendar.getInstance(TimeZone.getTimeZone("America/Los_Angeles"), Locale.US);
+        pacific.setTimeInMillis(utc.getTimeInMillis());
+
+        assertEquals("Thursday, 1 January 2026",
+                ClockTextFormatter.formatDate(utc, Locale.US));
+        assertEquals("Wednesday, 31 December 2025",
+                ClockTextFormatter.formatDate(pacific, Locale.US));
+    }
+
+    @Test
+    public void minuteDelayHandlesNegativeEpochValues() {
+        assertEquals(1L, ClockTextFormatter.millisUntilNextMinute(-1L));
+        assertEquals(30_000L, ClockTextFormatter.millisUntilNextMinute(-30_000L));
+    }
+
+    @Test
+    public void minuteDelayResetsAtPositiveMinuteRollover() {
+        assertEquals(60_000L, ClockTextFormatter.millisUntilNextMinute(60_000L));
+        assertEquals(59_999L, ClockTextFormatter.millisUntilNextMinute(60_001L));
+    }
 }
