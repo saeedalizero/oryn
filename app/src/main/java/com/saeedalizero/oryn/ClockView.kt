@@ -291,7 +291,7 @@ class ClockView(context: Context) : View(context) {
         swipeDirection = 0
         clearTransitionBitmaps()
         if (page != prefs.getInt("page", page)) prefs.edit().putInt("page", page).apply()
-        showToast()
+        if (swipeDirection != 0) showToast()
         updateClock()
         invalidate()
     }
@@ -369,7 +369,7 @@ class ClockView(context: Context) : View(context) {
         val w = width / density
         val h = height / density
         val landscape = w > h
-        val unit = min(w / 100f, h / if (landscape) 100f else 140f)
+        val unit = min(w / 100f, h / (if (landscape) 100f else 140f))
         val centerX = w / 2f
         val centerY = h / 2f - 5f * unit
         val now = Calendar.getInstance()
@@ -737,7 +737,7 @@ class ClockView(context: Context) : View(context) {
             paint.isAntiAlias = true
             paint.style = Paint.Style.FILL
             paint.color = color
-            paint.alpha = (255f * alpha * if (enabled) 1f else .09f).toInt().coerceIn(0, 255)
+            paint.alpha = (255f * alpha * (if (enabled) 1f else .09f)).toInt().coerceIn(0, 255)
             val segment = segments[i]
             if (segment[2] == 1f) {
                 val left = x + segment[0] - width / 2f + thickness * .6f
@@ -852,8 +852,8 @@ class ClockView(context: Context) : View(context) {
                 paint.strokeWidth = 2f
                 for (i in 0 until 8) {
                     val angle = i * .7854
-                    canvas.drawLine(x + cos(angle) * 9f, y + sin(angle) * 9f,
-                        x + cos(angle) * 12f, y + sin(angle) * 12f, paint)
+                    canvas.drawLine(x + (cos(angle) * 9.0).toFloat(), y + (sin(angle) * 9.0).toFloat(),
+                        x + (cos(angle) * 12.0).toFloat(), y + (sin(angle) * 12.0).toFloat(), paint)
                 }
             }
             else -> {
