@@ -19,9 +19,9 @@ import java.util.Calendar;
 import java.util.Locale;
 
 public final class ClockView extends View {
-    private static final int STYLE_COUNT = 4;
-    private static final int THEME_COUNT = 4;
-    private static final int PAGE_COUNT = STYLE_COUNT * THEME_COUNT;
+    private static final int STYLE_COUNT = WatchFaceCatalog.LAYOUT_COUNT;
+    private static final int THEME_COUNT = WatchFaceCatalog.PALETTE_COUNT;
+    private static final int PAGE_COUNT = WatchFaceCatalog.FACE_COUNT;
     private static final Typeface CLOCK_TYPEFACE =
             Typeface.create("sans-serif", Typeface.NORMAL);
 
@@ -83,12 +83,37 @@ public final class ClockView extends View {
         }
     }
 
-    private static final Palette[] PALETTES = new Palette[] {
-            new Palette(0xFF101116, 0xFFF4F1EA, 0xFFAAAAB4, 0xFFAFC8FF, 0xFF20232D),
-            new Palette(0xFFF2EDE4, 0xFF24211E, 0xFF77716A, 0xFFAD563D, 0xFFE5DCCE),
-            new Palette(0xFF171326, 0xFFF4F0FF, 0xFFB9B1CC, 0xFFD3B7FF, 0xFF2B2440),
-            new Palette(0xFF050607, 0xFFF6F7F8, 0xFF8E969D, 0xFF9CE7D4, 0xFF151A1D)
-    };
+    private static final Palette[] PALETTES = createPalettes();
+
+    private static Palette[] createPalettes() {
+        Palette[] palettes = new Palette[THEME_COUNT];
+        palettes[0] = new Palette(0xFF101116, 0xFFF4F1EA, 0xFFAAAAB4,
+                WatchFaceCatalog.getAccentColor(0), 0xFF20232D);
+        palettes[1] = new Palette(0xFFF2EDE4, 0xFF24211E, 0xFF77716A,
+                WatchFaceCatalog.getAccentColor(1), 0xFFE5DCCE);
+        palettes[2] = new Palette(0xFF171326, 0xFFF4F0FF, 0xFFB9B1CC,
+                WatchFaceCatalog.getAccentColor(2), 0xFF2B2440);
+        palettes[3] = new Palette(0xFF050607, 0xFFF6F7F8, 0xFF8E969D,
+                WatchFaceCatalog.getAccentColor(3), 0xFF151A1D);
+
+        for (int i = 4; i < THEME_COUNT; i++) {
+            int accent = WatchFaceCatalog.getAccentColor(i);
+            int background = blend(0xFF090D14, accent, 0.10f);
+            int surface = blend(0xFF171D27, accent, 0.18f);
+            int secondary = blend(0xFF929BA8, accent, 0.22f);
+            palettes[i] = new Palette(background, 0xFFF4F6FA, secondary, accent, surface);
+        }
+        return palettes;
+    }
+
+    private static int blend(int base, int overlay, float amount) {
+        int red = (int) (((base >> 16) & 0xFF) * (1f - amount)
+                + ((overlay >> 16) & 0xFF) * amount);
+        int green = (int) (((base >> 8) & 0xFF) * (1f - amount)
+                + ((overlay >> 8) & 0xFF) * amount);
+        int blue = (int) ((base & 0xFF) * (1f - amount) + (overlay & 0xFF) * amount);
+        return 0xFF000000 | (red << 16) | (green << 8) | blue;
+    }
 
     public ClockView(Context context) {
         super(context);
@@ -138,11 +163,13 @@ public final class ClockView extends View {
 
     private void showNext() {
         page = (page + 1) % PAGE_COUNT;
+        updateTime();
         invalidate();
     }
 
     private void showPrevious() {
         page = (page - 1 + PAGE_COUNT) % PAGE_COUNT;
+        updateTime();
         invalidate();
     }
 
@@ -156,7 +183,8 @@ public final class ClockView extends View {
         periodText = ClockTextFormatter.formatPeriod(now, use24Hour);
         timeText = ClockTextFormatter.formatTime(now, use24Hour);
         dateText = ClockTextFormatter.formatDate(now, Locale.getDefault());
-        setContentDescription(timeText + ", " + dateText);
+        setContentDescription(timeText + ", " + dateText + ", "
+                + WatchFaceCatalog.getFaceName(page));
     }
 
     @Override
