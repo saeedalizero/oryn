@@ -1,47 +1,101 @@
 name: Publish GitHub Release
 
+# Every successful merge/push to main publishes the version declared in app/build.gradle.
+# Repeated pushes for an already-published version are safely skipped.
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
   workflow_dispatch:
     inputs:
       version:
-        description: "Release tag to publish (for example v0.2.0)"
-        required: true
-        default: "v0.4.0"
+        description: "Optional release version (for example 0.4.0). Leave empty to use app/build.gradle."
+        required: false
+        default: ""
         type: string
       source_ref:
-        description: "Exact Git tag, branch, or commit SHA containing this version's source"
-        required: true
+        description: "Branch, tag, or commit containing the release source"
+        required: false
         default: "main"
         type: string
 
 permissions:
   contents: write
 
+concurrency:
+  group: oryn-release
+  cancel-in-progress: false
+
 jobs:
   release:
     name: Build and publish signed APK
     runs-on: ubuntu-latest
     steps:
-      - name: Check out selected release source
+      - name: Check out release source
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_ref || github.ref }}
+          ref: ${{ inputs.source_ref || github.sha }}
+          fetch-depth: 0
+
+      - name: Resolve release version
+        id: release
+        shell: bash
+        env:
+          REQUESTED_VERSION: ${{ inputs.version || '' }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          SOURCE_VERSION="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]+"([^"]+)".*/\1/p' app/build.gradle | head -n 1)"
+          if [ -z "$SOURCE_VERSION" ]; then
+            echo "::error::Could not read versionName from app/build.gradle."
+            exit 1
+          fi
+
+          VERSION="$SOURCE_VERSION"
+          if [ -n "$REQUESTED_VERSION" ]; then
+            VERSION="${REQUESTED_VERSION#v}"
+            if [ "$VERSION" != "$SOURCE_VERSION" ]; then
+              echo "::error::Requested version $VERSION does not match source version $SOURCE_VERSION."
+              exit 1
+            fi
+          fi
+
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid ORYN semantic version: $VERSION"
+            exit 1
+          fi
+
+          TAG="v$VERSION"
+          git fetch --tags --force
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            if [ "$EVENT_NAME" = "push" ]; then
+              echo "Version $TAG is already published; skipping duplicate release."
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::Release tag $TAG already exists."
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+          echo "Preparing ORYN $VERSION."
 
       - name: Set up JDK 17
+        if: steps.release.outputs.publish == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Set up Gradle
+        if: steps.release.outputs.publish == 'true'
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.6.0"
 
       - name: Configure Android SDK
+        if: steps.release.outputs.publish == 'true'
         shell: bash
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -57,49 +111,42 @@ jobs:
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Verify selected source version
-        env:
-          RELEASE_TAG: ${{ inputs.version || github.ref_name }}
-        shell: bash
-        run: |
-          EXPECTED_VERSION="${RELEASE_TAG#v}"
-          ACTUAL_VERSION="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]+"([^"]+)".*/\1/p' app/build.gradle | head -n 1)"
-          if [ -z "$ACTUAL_VERSION" ] || [ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ]; then
-            echo "::error::Selected source contains version '$ACTUAL_VERSION', but release tag requests '$EXPECTED_VERSION'."
-            exit 1
-          fi
-          echo "Verified ORYN $ACTUAL_VERSION source."
-
       - name: Prepare release signing key
+        if: steps.release.outputs.publish == 'true'
         env:
           ORYN_KEYSTORE_BASE64: ${{ secrets.ORYN_KEYSTORE_BASE64 }}
           ORYN_STORE_PASSWORD: ${{ secrets.ORYN_STORE_PASSWORD }}
           ORYN_KEY_ALIAS: ${{ secrets.ORYN_KEY_ALIAS }}
           ORYN_KEY_PASSWORD: ${{ secrets.ORYN_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           if [ -z "$ORYN_KEYSTORE_BASE64" ] || [ -z "$ORYN_STORE_PASSWORD" ] || [ -z "$ORYN_KEY_ALIAS" ] || [ -z "$ORYN_KEY_PASSWORD" ]; then
-            echo "::error::Configure ORYN_KEYSTORE_BASE64, ORYN_STORE_PASSWORD, ORYN_KEY_ALIAS, and ORYN_KEY_PASSWORD in repository Actions secrets before publishing a release."
+            echo "::error::Configure ORYN_KEYSTORE_BASE64, ORYN_STORE_PASSWORD, ORYN_KEY_ALIAS, and ORYN_KEY_PASSWORD in repository Actions secrets."
             exit 1
           fi
           KEYSTORE_PATH="$RUNNER_TEMP/oryn-release.jks"
           printf '%s' "$ORYN_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
           echo "ORYN_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
       - name: Build signed release APK
+        if: steps.release.outputs.publish == 'true'
         env:
           ORYN_STORE_PASSWORD: ${{ secrets.ORYN_STORE_PASSWORD }}
           ORYN_KEY_ALIAS: ${{ secrets.ORYN_KEY_ALIAS }}
           ORYN_KEY_PASSWORD: ${{ secrets.ORYN_KEY_PASSWORD }}
         run: gradle --no-daemon assembleRelease
 
-      - name: Publish release
+      - name: Publish GitHub Release
+        if: steps.release.outputs.publish == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.version || github.ref_name }}
-          name: ORYN ${{ inputs.version || github.ref_name }}
-          target_commitish: ${{ inputs.source_ref || github.sha }}
+          tag_name: ${{ steps.release.outputs.tag }}
+          name: ORYN ${{ steps.release.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
           body: |
             ## Updating ORYN
             Install this APK over your existing ORYN installation. Uninstalling is not required when you use the same signing key and the version code is higher.
           files: app/build/outputs/apk/release/*.apk
+          fail_on_unmatched_files: true
