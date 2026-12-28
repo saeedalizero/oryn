@@ -57,6 +57,8 @@ Install each signed release over the existing ORYN app. **Uninstalling is not re
 
 ## Roadmap
 
+See the detailed [ORYN Development Roadmap](ROADMAP.md) for milestone scope, status, release criteria, and the plan through 1.0.0.
+
 - [x] 0.1.0 — first full-screen clock, date, swipe navigation, and theme/layout cycling
 - [x] 0.2.0 — small-screen text fitting and correct AM/PM display in split layout
 - [x] 0.3.0 — minute-aligned refresh and time/date/time-zone resynchronization
