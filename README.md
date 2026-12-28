@@ -43,9 +43,9 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Releases
 
-The project began at **0.1.0** and the current development version on this branch is **0.3.0**. Version **1.0.0** is reserved for the first stable release after the 0.9 milestone.
+The project began at **0.1.0** and the current development version on this branch is **0.4.0**. Version **1.0.0** is reserved for the first stable release after the 0.9 milestone.
 
-**Release status:** the 0.1.0 and 0.2.0 entries in the changelog describe source milestones; they are not downloadable GitHub Releases yet. A public release is published only after the signed APK workflow succeeds and attaches the APK to a GitHub Release.
+**Published releases:** [v0.1.0](https://github.com/saeedalizero/oryn/releases/tag/v0.1.0), [v0.2.0](https://github.com/saeedalizero/oryn/releases/tag/v0.2.0), and [v0.3.0](https://github.com/saeedalizero/oryn/releases/tag/v0.3.0) each include a downloadable signed APK. The 0.4.0 milestone is in development; a release will be published after CI passes and a signed APK is attached.
 
 To publish an installable release, configure the private signing secrets described in [Android release signing](docs/ANDROID_SIGNING.md), then run **Actions → Publish GitHub Release → Run workflow** with the desired version tag. The release workflow refuses to publish without the signing secrets.
 
@@ -59,7 +59,7 @@ Install each signed release over the existing ORYN app. **Uninstalling is not re
 - [x] 0.1.0 — first full-screen clock, date, swipe navigation, and theme/layout cycling
 - [x] 0.2.0 — small-screen text fitting and correct AM/PM display in split layout
 - [x] 0.3.0 — minute-aligned refresh and time/date/time-zone resynchronization
-- [ ] 0.4.0 — device compatibility fixes
+- [ ] 0.4.0 — density-aware swipe handling, foreground time resynchronization, and background ticker lifecycle fixes
 - [ ] 0.5.0 — performance and lifecycle review
 - [ ] 0.6.0 — visual consistency pass
 - [ ] 0.7.0 — regression testing on legacy Android
