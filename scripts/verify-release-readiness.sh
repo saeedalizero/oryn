@@ -34,8 +34,10 @@ grep -Fq 'android.intent.action.MAIN' "$MANIFEST_FILE" \
 grep -Fq 'android.intent.category.LAUNCHER' "$MANIFEST_FILE" \
   || fail "LAUNCHER category is missing"
 
-if grep -Eq '<uses-permission([[:space:]>])' "$MANIFEST_FILE"; then
-  fail "ORYN is intended to remain permission-free; remove the uses-permission entry"
-fi
+PERMISSION_COUNT="$(grep -c '<uses-permission' "$MANIFEST_FILE" || true)"
+[[ "$PERMISSION_COUNT" == "1" ]] \
+  || fail "Only the INTERNET permission is allowed for optional update checks"
+grep -Fq '<uses-permission android:name="android.permission.INTERNET"' "$MANIFEST_FILE" \
+  || fail "The optional update checker requires the INTERNET permission"
 
-echo "Release readiness passed: appId=$APP_ID, minSdk=$MIN_SDK, version=$VERSION_NAME (code $VERSION_CODE), v1/v2 signing enabled, launcher present, no permissions."
+echo "Release readiness passed: appId=$APP_ID, minSdk=$MIN_SDK, version=$VERSION_NAME (code $VERSION_CODE), v1/v2 signing enabled, launcher present, INTERNET permission only."
