@@ -54,7 +54,7 @@ function row(g,st,x,y,h,c1,c2,gap){pair(g,0,st,x-gap*1.25,y,h,c1,gap);pair(g,2,s
 function hand(g,x,y,a,len,wd,col){a=a*Math.PI/180;g.strokeStyle=col;g.lineWidth=wd;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(x+len*Math.sin(a),y-len*Math.cos(a));g.stroke()}
 var DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 var ST=['black','round','thin','script','seg','dot'],GAP=[.8,.83,.8,.72,.66,.78];
-function draw(g,p){var d=new Date(),x=W/2,y=H/2-5*U,i,n,a,dy=H/2+(L?41:62)*U,dx=x,al='center';
+function draw(g,p){var d=new Date(),x=W/2,y=H/2-5*U,i,n,a,dy=H/2+(L?50:62)*U,dx=x,al='center';
  var an=p>=108,l=p%18,k=an?0:(l+Math.floor(p/18))%6,st=ST[k],gp=GAP[k],pal=an?(p-108)*2+1:(l+k*5)%12;
  var c=P[pal].slice(theme==1?4:0,theme==1?8:4);if(theme==2)c[0]='#000000';
  var bg=c[0],m=c[1],on=c[2],ac=c[3],dc=ac;
@@ -111,7 +111,7 @@ function tick(){var d=new Date(),h=d.getHours(),m=d.getMinutes();if(H12)h=h%12||
 function moving(){for(var i=0;i<4;i++)if(new Date()-slots[i].t<900)return true;return false}
 function render(){if(!busy)draw(G,page)}
 function loop(){var was=moving();if(tick()||was||moving())render();timer=setTimeout(loop,moving()?33:250)}
-function resize(){W=window.innerWidth;H=window.innerHeight;R=Math.min(window.devicePixelRatio||1,1.5);L=W>H;U=Math.min(W/100,H/(L?100:140));
+function resize(){W=window.innerWidth;H=window.innerHeight;R=Math.min(window.devicePixelRatio||1,1.5);L=W>H;U=Math.min(W/100,H/(L?150:140));
  var a=[cv,side[0],side[1]];for(var i=0;i<3;i++){a[i].width=W*R;a[i].height=H*R}cv.style.width=W+'px';cv.style.height=H+'px';busy=false;drag=null;off=0;render()}
 /* swiping blits pre-drawn pages, which stays smooth on old hardware */
 function prep(){toast=0;draw(side[0].getContext('2d'),(page+N-1)%N);draw(side[1].getContext('2d'),(page+1)%N);var s=side[2]||(side[2]=document.createElement('canvas'));s.width=W*R;s.height=H*R;draw(s.getContext('2d'),page)}
