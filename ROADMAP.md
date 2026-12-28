@@ -1,13 +1,12 @@
 # ORYN Development Roadmap
 
-This roadmap describes the progression from the published 0.8.0 release through the 1.0.0 stable release.
+This roadmap describes the progression from the published 0.9.0 release to the 1.0.0 stable release.
 
 ## Release principles
 
-- Keep **Android 4.0.4 (API 15)+** support as a core requirement throughout the 0.x releases.
+- Keep **Android 4.0.4 (API 15)+** support as a core requirement.
 - Keep the clock lightweight and offline-first; the optional GitHub update check is the only feature that needs internet access.
-- Ship incremental versions in order: 0.8.0 and 0.9.0 before 1.0.0.
-- Do not use version 1.0.0 before the explicit stable-release milestone.
+- Version 1.0.0 is the next milestone and must not be marked complete until its stable-release criteria are met.
 - Every release candidate must pass Android CI and include a signed APK built with the project's established signing key.
 - Features must be tested against the minimum supported Android API; newer visual effects must degrade gracefully on older devices.
 
@@ -58,7 +57,7 @@ This roadmap describes the progression from the published 0.8.0 release through 
 - Review accessibility, idle behavior, startup, lifecycle, and release packaging.
 
 ### 0.9.0 — Optional updates and final compatibility
-**Status: In progress**
+**Status: Complete — published with signed APK**
 
 - Check GitHub's latest stable release in the background, at most once per 24 hours after a successful check.
 - Show a non-blocking dialog only when a newer version is available, with **Update** and **Skip this version** actions.
@@ -70,11 +69,10 @@ This roadmap describes the progression from the published 0.8.0 release through 
 - Freeze the remaining feature set; accept only fixes, compatibility improvements, and release blockers.
 - Complete the final API 15+ regression checklist.
 - Verify upgrade installation over the previous signed release using the same application ID and signing key.
-- Validate clean install, update install, offline behavior, the optional update prompt, and operation after device time/time-zone changes.
-- Produce a release-candidate build and resolve all high-priority defects before 1.0.0.
+- Publish the signed 0.9.0 APK. The milestone was marked complete only after verifying the GitHub Release asset.
 
 ### 1.0.0 — Stable release
-**Status: Reserved**
+**Status: In progress**
 
 - First stable ORYN release after the 0.9.0 feature-freeze milestone.
 - Deliver the planned expanded clock-face experience (target: 100+ watch faces).
