@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0
+
+- Expand the bundled offline clock experience to **146 distinct watch faces**, with swipe navigation and persistent face selection.
+- Replace the settings screen with Material 3 Expressive-inspired rounded cards, grouped into Appearance, Update, and Other.
+- Add a one-tap System / Light / Dark theme cycle, a visual accent-color palette with additional choices, and an optional system accent-color toggle.
+- Add a manual GitHub release check, external-link handoff, Share ORYN actions, and an **ORYN is open-source!** repository link.
+- Keep the compact UI option out of settings and preserve the Android 4.0.4 (API 15)+ minimum, offline clock operation, and optional non-forced update flow.
+
 ## 1.0.0 — published
 
 - Add the first 100-face catalog foundation, combining four clock layout families with 25 curated color palettes.
