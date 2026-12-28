@@ -1,6 +1,6 @@
 # Legacy Android QA Checklist
 
-Use this checklist before the 0.8.0 release candidate and repeat it for 0.9.0 final compatibility.
+Use this checklist for the 0.9.0 final-compatibility pass and repeat it for later releases.
 
 ## Install and update
 
@@ -9,6 +9,12 @@ Use this checklist before the 0.8.0 release candidate and repeat it for 0.9.0 fi
 - [ ] Install the next signed APK over the previous release without uninstalling.
 - [ ] Confirm the update retains the same application ID and is accepted with the original signing key.
 - [ ] Confirm a fresh install and an in-place update both open directly to the clock.
+- [ ] On an Android version with working TLS 1.2, publish a test newer release and verify the optional update dialog appears.
+- [ ] Select **Skip this version**, relaunch after the next scheduled check, and verify the same version is not prompted again.
+- [ ] Verify a later, higher version can still trigger a new prompt after a version was skipped.
+- [ ] Select **Update** and verify the GitHub release page opens; confirm no APK is installed automatically.
+- [ ] Dismiss the dialog and confirm the clock remains usable without any forced-update screen.
+- [ ] On API 15, verify TLS/update-check failure is silent and the clock remains usable.
 
 ## Full-screen and lifecycle
 
@@ -41,8 +47,10 @@ Use this checklist before the 0.8.0 release candidate and repeat it for 0.9.0 fi
 
 - [ ] Confirm the display remains awake while ORYN is in the foreground.
 - [ ] Confirm the minute ticker does not redraw continuously between minute changes.
-- [ ] Confirm ORYN works offline.
-- [ ] Confirm the app manifest requests no runtime permissions.
+- [ ] Confirm the clock remains usable without internet access.
+- [ ] Confirm the manifest declares only the INTERNET permission for the optional update check.
+- [ ] Confirm no runtime permission dialog is shown.
+- [ ] Confirm update-check errors do not show a blocking error dialog or interfere with the clock.
 
 ## Release build and documentation
 
