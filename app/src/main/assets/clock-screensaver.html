@@ -53,23 +53,24 @@ button:active{-webkit-transform:scale(.975);transform:scale(.975)}
 .footer{max-width:620px;margin:28px auto 0;text-align:center;font-size:14px;opacity:.82;padding:8px 0 18px}
 .heart{color:#f44336}
 @media (min-width:700px){#set{padding-top:20px}.surface-card{padding-left:28px;padding-right:28px}.theme-card{min-height:128px}.theme-icon{width:72px;height:72px;line-height:72px}}
-#update-overlay{position:fixed;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:16px;background:rgba(10,8,14,.58);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .24s ease,visibility .24s}
+#update-overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:block;box-sizing:border-box;padding:16px;text-align:center;overflow-y:auto;background:rgba(10,8,14,.58);visibility:hidden;opacity:0;pointer-events:none;-webkit-transition:opacity .24s ease,visibility .24s;transition:opacity .24s ease,visibility .24s}
+#update-overlay:before{content:'';display:inline-block;height:100%;vertical-align:middle;margin-right:-.25em}
 #update-overlay.open{visibility:visible;opacity:1;pointer-events:auto}
-#update-dialog{width:100%;max-width:460px;max-height:88vh;overflow:auto;box-sizing:border-box;border:1px solid rgba(160,160,170,.35);border-radius:32px;padding:26px 24px 22px;background:#2b2930;color:#f2edf7;box-shadow:0 24px 72px rgba(0,0,0,.34);transform:translateY(22px) scale(.97);transition:transform .32s cubic-bezier(.2,.9,.25,1)}
-#update-overlay.open #update-dialog{transform:translateY(0) scale(1)}
+#update-dialog{display:inline-block;vertical-align:middle;text-align:left;width:100%;max-width:460px;max-height:88vh;overflow:auto;box-sizing:border-box;border:1px solid rgba(160,160,170,.35);border-radius:32px;padding:26px 24px 22px;background:#2b2930;color:#f2edf7;box-shadow:0 24px 72px rgba(0,0,0,.34);-webkit-transform:translateY(22px) scale(.97);transform:translateY(22px) scale(.97);-webkit-transition:-webkit-transform .32s cubic-bezier(.2,.9,.25,1);transition:transform .32s cubic-bezier(.2,.9,.25,1)}
+#update-overlay.open #update-dialog{-webkit-transform:translateY(0) scale(1);transform:translateY(0) scale(1)}
 .update-kicker{font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;opacity:.72}
-.update-mark{display:flex;align-items:center;justify-content:center;width:58px;height:58px;margin:0 0 16px;border-radius:21px;background:rgba(150,150,170,.2);font-size:28px}
+.update-mark{display:block;width:58px;height:58px;line-height:58px;text-align:center;margin:0 0 16px;border-radius:21px;background:rgba(150,150,170,.2);font-size:28px}
 #update-dialog h2{font-size:26px;line-height:1.12;font-weight:700;margin:10px 0 8px;letter-spacing:-.4px}
 #update-current{font-size:14px;opacity:.74;margin:0 0 18px}
 .update-notes-title{font-size:15px;font-weight:700;margin:0 0 8px}
-#update-notes{font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere;max-height:30vh;overflow:auto;opacity:.88;margin:0 0 22px}
-.update-dialog-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
-.dialog-button{min-height:48px;padding:0 20px;border-radius:18px;font-size:14px;font-weight:700;letter-spacing:.1px}
+#update-notes{font-size:14px;line-height:1.55;white-space:pre-line;word-wrap:break-word;max-height:30vh;overflow:auto;opacity:.88;margin:0 0 22px}
+.update-dialog-actions{text-align:right}
+.dialog-button{display:inline-block;min-height:48px;padding:0 20px;margin-left:6px;border-radius:18px;font-size:14px;font-weight:700;letter-spacing:.1px}
 #update-later{background:transparent;color:inherit;border:1px solid rgba(160,160,170,.55)}
 #update-now{background:#d0bcff;color:#211536;border:1px solid transparent;box-shadow:0 2px 8px rgba(0,0,0,.14)}
 .dialog-button:focus{outline:2px solid currentColor;outline-offset:3px}
-@media(max-width:360px){#update-dialog{padding:22px 18px 18px;border-radius:28px}#update-dialog h2{font-size:23px}.dialog-button{flex:1;padding:0 12px}}
-@media(prefers-reduced-motion:reduce){#update-dialog,#update-overlay{transition:none}}
+@media(max-width:360px){#update-dialog{padding:22px 18px 18px;border-radius:28px}#update-dialog h2{font-size:23px}.dialog-button{width:47%;box-sizing:border-box;padding:0 8px}}
+@media(prefers-reduced-motion:reduce){#update-dialog,#update-overlay{-webkit-transition:none;transition:none}}
 </style></head>
 <body><canvas id="c"></canvas>
 <div id="set">
