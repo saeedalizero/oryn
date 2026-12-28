@@ -1,12 +1,12 @@
 # ORYN Development Roadmap
 
-This roadmap describes the progression from the published 0.6.0 release through the 1.0.0 stable release.
+This roadmap describes the progression from the published 0.7.0 release through the 1.0.0 stable release.
 
 ## Release principles
 
 - Keep **Android 4.0.4 (API 15)+** support as a core requirement throughout the 0.x releases.
 - Keep ORYN lightweight, offline-first, permission-free, and focused on the clock experience.
-- Ship incremental versions in order: 0.7.0, 0.8.0, and 0.9.0 before 1.0.0.
+- Ship incremental versions in order: 0.8.0 and 0.9.0 before 1.0.0.
 - Do not use version 1.0.0 before the explicit stable-release milestone.
 - Every release candidate must pass Android CI and include a signed APK built with the project's established signing key.
 - Features must be tested against the minimum supported Android API; newer visual effects must degrade gracefully on older devices.
@@ -40,22 +40,23 @@ This roadmap describes the progression from the published 0.6.0 release through 
 - Preserve the existing four clock layouts and four palettes, API 15+ and Java 8 compatibility.
 
 ### 0.7.0 — Legacy Android compatibility and regression testing
-**Status: In progress**
+**Status: Complete — published with signed APK**
 
-- Run focused compatibility checks for Android 4.0.4 (API 15) and representative intermediate Android versions.
-- Verify full-screen behavior, navigation-bar handling, touch gestures, screen-awake behavior, and lifecycle recovery.
-- Test 12-hour and 24-hour formats, locale-sensitive dates, daylight/time-zone changes, and date rollovers.
-- Add regression tests for any defects discovered during device testing.
-- Keep newer API calls guarded and avoid adding unsupported runtime dependencies.
+- Keep the app compatible with Android 4.0.4 (API 15)+ and avoid newer runtime dependencies.
+- Add deterministic tests for 12-hour/24-hour boundaries, leap-day formatting, and locale-aware date formatting.
+- Verify calendar time-zone date rollovers across UTC offsets.
+- Cover minute scheduling before/after the Unix epoch and at minute boundaries.
+- Preserve guarded full-screen behavior, swipe navigation, and screen-awake lifecycle handling.
 
 ### 0.8.0 — Release-candidate preparation
-**Status: Planned**
+**Status: In progress**
 
+- Add a repeatable CI release-readiness check for minimum SDK, application ID, version metadata, legacy v1 APK signing, and the no-permissions manifest.
+- Create a practical legacy-device QA checklist covering install/update, display, interaction, time/date, locale, and lifecycle behavior.
 - Review app startup, redraw frequency, memory allocations, and idle behavior.
 - Verify all clock layouts, palettes, date formats, and swipe navigation.
 - Review accessibility content descriptions, text scaling behavior, and contrast.
 - Audit manifest entries, permissions, build configuration, and release signing.
-- Improve installation/update guidance and document known limitations.
 
 ### 0.9.0 — Feature freeze and final compatibility
 **Status: Planned**
