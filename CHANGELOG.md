@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.4.0 — in development
+## 0.5.0 — in development
+
+- Stop forcing the custom clock view into software rendering; allow Android to use its normal hardware-accelerated Canvas path where available.
+- Cache the clock typeface instead of recreating it for each text draw.
+- Cache hour, minute, and AM/PM components when the clock refreshes, avoiding repeated string splitting and regular-expression work during drawing.
+- Keep the analog clock hands in sync with the same cached time snapshot used by the digital layouts.
+- Reuse panel and accent rectangles rather than allocating new drawing bounds on each frame.
+- Add unit tests for the extracted hour and minute formatting helpers.
+
+## 0.4.0
 
 - Use display-density-aware swipe distance and the platform's minimum fling velocity so navigation behaves consistently on low- and high-density devices.
 - Refresh the clock immediately when the activity resumes.
@@ -13,7 +22,6 @@
 - Refresh the clock at the next minute boundary instead of waking and redrawing every second.
 - Immediately refresh the visible time and date when the device time, date, or time zone changes.
 - Add regression tests for minute-boundary scheduling.
-
 
 ## 0.2.0
 
@@ -28,4 +36,3 @@
 - First full-screen time and date display.
 - Four clock designs and four swipe-cycling palettes.
 - Offline operation with no runtime permissions.
-
