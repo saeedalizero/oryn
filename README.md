@@ -16,16 +16,19 @@ A minimal, full-screen clock for older Android devices. ORYN shows only the curr
 - Displays the current time and date in a distraction-free, full-screen view.
 - Swipe left or right to change the clock design and theme.
 - Keeps the display awake while ORYN is open.
-- Works offline and requests no permissions.
-- Uses a custom, Material 3 Expressive-inspired visual treatment without depending on modern Material libraries that do not support Android 4.0.4.
+- The clock works offline; an optional background check looks for new GitHub releases when internet is available.
+- A new-version dialog offers **Update** or **Skip this version**. Skipping is remembered until a newer version is published. Updates are never forced and the clock remains usable.
 
-There are no alarms, widgets, accounts, analytics, weather, or other extra features.
+There are no alarms, widgets, accounts, analytics, or weather features. The only manifest permission is **INTERNET**, used solely for the optional update check; Android does not show a runtime permission prompt for it.
 
 ## Compatibility
 
 - Minimum Android version: **Android 4.0.4 (API 15)**.
 - Native Android Java implementation; no AndroidX or Material runtime dependency.
 - Modern build tooling is used to compile an APK that can still run on the minimum supported Android version.
+- The clock experience remains available offline on every supported version.
+
+The optional secure update check uses GitHub's HTTPS API. Android 4.0.4 (API 15) does not provide TLS 1.2, which GitHub requires, so the checker may be unavailable on API 15; this never blocks or limits the clock. On Android 4.1–4.4, ORYN explicitly enables the platform's supported TLS 1.2 protocol for this request.
 
 The Material 3 Expressive appearance is recreated with custom Canvas drawing. It is not the official Material 3 library, because that library targets newer Android versions.
 
@@ -43,9 +46,9 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Releases
 
-The latest published release is **0.7.0**. The next development milestone is **0.8.0**. Version **1.0.0** remains reserved for the stable release after the 0.9 milestone.
+The latest published release is **0.8.0**. Version **0.9.0** is the current development milestone. Version **1.0.0** remains reserved for the stable release after the 0.9 milestone.
 
-**Published releases with signed APKs:** [v0.1.0](https://github.com/saeedalizero/oryn/releases/tag/v0.1.0), [v0.2.0](https://github.com/saeedalizero/oryn/releases/tag/v0.2.0), [v0.3.0](https://github.com/saeedalizero/oryn/releases/tag/v0.3.0), [v0.4.0](https://github.com/saeedalizero/oryn/releases/tag/v0.4.0), [v0.5.0](https://github.com/saeedalizero/oryn/releases/tag/v0.5.0), [v0.6.0](https://github.com/saeedalizero/oryn/releases/tag/v0.6.0), and [v0.7.0](https://github.com/saeedalizero/oryn/releases/tag/v0.7.0).
+**Published releases with signed APKs:** [v0.1.0](https://github.com/saeedalizero/oryn/releases/tag/v0.1.0), [v0.2.0](https://github.com/saeedalizero/oryn/releases/tag/v0.2.0), [v0.3.0](https://github.com/saeedalizero/oryn/releases/tag/v0.3.0), [v0.4.0](https://github.com/saeedalizero/oryn/releases/tag/v0.4.0), [v0.5.0](https://github.com/saeedalizero/oryn/releases/tag/v0.5.0), [v0.6.0](https://github.com/saeedalizero/oryn/releases/tag/v0.6.0), [v0.7.0](https://github.com/saeedalizero/oryn/releases/tag/v0.7.0), and [v0.8.0](https://github.com/saeedalizero/oryn/releases/tag/v0.8.0).
 
 The **Publish GitHub Release** workflow runs automatically after pushes to `main`. It reads the version from `app/build.gradle`, builds the APK with the configured signing key, and publishes a GitHub Release. A repeated push for an already-published version is skipped. To publish manually from a selected source ref, use **Actions → Publish GitHub Release → Run workflow**.
 
@@ -54,6 +57,8 @@ Configure the private signing secrets described in [Android release signing](doc
 ### Installing updates
 
 Install each signed release over the existing ORYN app. **Uninstalling is not required** as long as the application ID stays the same, the version code increases, and every release is signed with the same private keystore. Keep a secure backup of that keystore; a different signing key prevents Android from updating the installed app.
+
+The in-app update prompt only opens the GitHub release page when **Update** is selected. You can dismiss it or choose **Skip this version**; there is no forced update and no automatic installation.
 
 ## Roadmap
 
@@ -66,8 +71,8 @@ See the detailed [ORYN Development Roadmap](ROADMAP.md) for milestone scope, sta
 - [x] 0.5.0 — rendering efficiency, cached clock draw state, and lower drawing overhead
 - [x] 0.6.0 — responsive typography and clock-label fitting across layouts
 - [x] 0.7.0 — legacy Android regression coverage for time formats, date/time-zone boundaries, and minute scheduling
-- [ ] 0.8.0 — release-candidate readiness, compatibility QA and signing checks
-- [ ] 0.9.0 — feature freeze and final compatibility testing
+- [x] 0.8.0 — release-candidate readiness, compatibility QA and signing checks
+- [ ] 0.9.0 — optional non-forced update prompt, feature freeze and final compatibility testing
 - [ ] **1.0.0 — stable release with 100+ watch faces**
 
 ## Contributing
