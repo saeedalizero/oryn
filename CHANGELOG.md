@@ -1,12 +1,13 @@
 # Changelog
 
-## 0.9.0 — in development
+## 0.9.0 — published
 
 - Add an optional background check for the latest stable GitHub release, throttled to once per 24 hours after a successful check.
 - Show an **Update** / **Skip this version** dialog only when a newer release is available; skipped versions stay dismissed until a later release.
 - Never force updates or interrupt clock use when offline, when the network check fails, or when the prompt is dismissed.
 - Open the release page only after the user chooses Update; do not silently download or install APKs.
 - Add semantic version comparison tests and TLS 1.2 compatibility for supported Android 4.1–4.4 devices.
+- Publish the signed v0.9.0 APK with Android 4.0.4+ clock support and document the API 15 TLS limitation for the optional network checker.
 
 ## 0.8.0 — published
 
