@@ -10,7 +10,7 @@ const pl=html.split("\n").find(line=>line.startsWith("var HUES="));
 const parts=pl.slice("var HUES=".length).split(",PN=");
 const hues=Function("return "+parts[0])(),names=Function("return "+parts[1].replace(/;$/,""))();
 assert.equal(hues.length,28);assert.equal(names.length,28);
-const swatches=[...html.matchAll(/(?:^|[,{])\\s*(\\d+):\\s*\\['[^']+','[^']+','[^']+'\\]/gm)].map(match=>Number(match[1]));
+const swatches=[...html.matchAll(/(?:^|[,{])\s*(\d+):\s*\['[^']+','[^']+','[^']+'\]/gm)].map(match=>Number(match[1]));
 assert.deepEqual(swatches,Array.from({length:28},(_,i)=>i));
 const list=html.split("\n").find(line=>line.includes("QUICK_PALETTES="));
 const quick=list.split("QUICK_PALETTES=[")[1].split("],EXTRA_PALETTES=")[0];
