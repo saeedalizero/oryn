@@ -44,6 +44,18 @@ public final class ClockTextFormatter {
         return formatter.format(date.getTime());
     }
 
+    /**
+     * Returns the delay until the next wall-clock minute boundary.
+     * The clock does not display seconds, so refreshing more often is unnecessary.
+     */
+    public static long millisUntilNextMinute(long currentTimeMillis) {
+        long remainder = currentTimeMillis % 60_000L;
+        if (remainder < 0L) {
+            remainder += 60_000L;
+        }
+        return 60_000L - remainder;
+    }
+
     private static String twoDigits(int value) {
         return value < 10 ? "0" + value : String.valueOf(value);
     }
