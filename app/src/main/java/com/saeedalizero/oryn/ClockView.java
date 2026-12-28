@@ -33,6 +33,9 @@ public final class ClockView extends View {
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
+            if (!attached || getWindowVisibility() != View.VISIBLE) {
+                return;
+            }
             updateTime();
             invalidate();
             scheduleNextMinute();
