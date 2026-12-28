@@ -1,6 +1,9 @@
 package com.saeedalizero.oryn;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
@@ -31,7 +34,18 @@ public final class ClockView extends View {
         public void run() {
             updateTime();
             invalidate();
-            handler.postDelayed(this, 1000L);
+            scheduleNextMinute();
+        }
+    };
+
+    private boolean timeChangeReceiverRegistered;
+
+    private final BroadcastReceiver timeChangeReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            updateTime();
+            invalidate();
+            scheduleNextMinute();
         }
     };
 
@@ -117,14 +131,34 @@ public final class ClockView extends View {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        handler.removeCallbacks(ticker);
-        handler.post(ticker);
+
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_TIME_CHANGED);
+        filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+        filter.addAction(Intent.ACTION_DATE_CHANGED);
+        if (!timeChangeReceiverRegistered) {
+            getContext().registerReceiver(timeChangeReceiver, filter);
+            timeChangeReceiverRegistered = true;
+        }
+
+        updateTime();
+        scheduleNextMinute();
     }
 
     @Override
     protected void onDetachedFromWindow() {
         handler.removeCallbacks(ticker);
+        if (timeChangeReceiverRegistered) {
+            getContext().unregisterReceiver(timeChangeReceiver);
+            timeChangeReceiverRegistered = false;
+        }
         super.onDetachedFromWindow();
+    }
+
+    private void scheduleNextMinute() {
+        handler.removeCallbacks(ticker);
+        long delay = ClockTextFormatter.millisUntilNextMinute(System.currentTimeMillis());
+        handler.postDelayed(ticker, delay);
     }
 
     @Override
