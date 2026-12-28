@@ -609,9 +609,9 @@ class ClockView(context: Context) : View(context) {
         paint.textSize = 6f * unit
         paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
         canvas.drawText(dateLabel, dateX, dateY, paint)
-        if (showOverlay) {
-            drawThemeButton(canvas, w)
-            if (System.currentTimeMillis() < toastUntil) drawToast(canvas, w, h, index)
+        drawThemeButton(canvas, w)
+        if (showOverlay && System.currentTimeMillis() < toastUntil) {
+            drawToast(canvas, w, h, index)
         }
         currentCanvas = previousCanvas
         canvasForShape = previousShapeCanvas
