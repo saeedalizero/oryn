@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.AsyncTask;
@@ -220,6 +221,18 @@ public final class MainActivity extends Activity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
+            hideSystemUi();
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (clockView != null) {
+            // The manifest keeps this Activity alive across sensor-driven rotation.
+            // Re-measure and redraw the clock using the new portrait/landscape bounds.
+            clockView.requestLayout();
+            clockView.refreshTimeAndSchedule();
             hideSystemUi();
         }
     }
