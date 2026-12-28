@@ -4,13 +4,20 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag to publish (for example v0.1.0)"
+        required: true
+        default: "v0.1.0"
+        type: string
 
 permissions:
   contents: write
 
 jobs:
   release:
-    name: Build and publish APK
+    name: Build and publish signed APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -43,11 +50,32 @@ jobs:
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Build release APK
+      - name: Prepare release signing key
+        env:
+          ORYN_KEYSTORE_BASE64: ${{ secrets.ORYN_KEYSTORE_BASE64 }}
+          ORYN_STORE_PASSWORD: ${{ secrets.ORYN_STORE_PASSWORD }}
+          ORYN_KEY_ALIAS: ${{ secrets.ORYN_KEY_ALIAS }}
+          ORYN_KEY_PASSWORD: ${{ secrets.ORYN_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ORYN_KEYSTORE_BASE64" ] || [ -z "$ORYN_STORE_PASSWORD" ] || [ -z "$ORYN_KEY_ALIAS" ] || [ -z "$ORYN_KEY_PASSWORD" ]; then
+            echo "::error::Configure ORYN_KEYSTORE_BASE64, ORYN_STORE_PASSWORD, ORYN_KEY_ALIAS, and ORYN_KEY_PASSWORD in repository Actions secrets before publishing a release."
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/oryn-release.jks"
+          printf '%s' "$ORYN_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          echo "ORYN_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+
+      - name: Build signed release APK
+        env:
+          ORYN_STORE_PASSWORD: ${{ secrets.ORYN_STORE_PASSWORD }}
+          ORYN_KEY_ALIAS: ${{ secrets.ORYN_KEY_ALIAS }}
+          ORYN_KEY_PASSWORD: ${{ secrets.ORYN_KEY_PASSWORD }}
         run: gradle --no-daemon assembleRelease
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.version || github.ref_name }}
+          name: ORYN ${{ inputs.version || github.ref_name }}
           generate_release_notes: true
           files: app/build/outputs/apk/release/*.apk
