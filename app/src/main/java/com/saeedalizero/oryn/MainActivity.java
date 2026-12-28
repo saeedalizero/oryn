@@ -202,7 +202,11 @@ public final class MainActivity extends Activity {
             return;
         }
 
-        new AlertDialog.Builder(this)
+        int dialogTheme = Build.VERSION.SDK_INT >= 21 ? R.style.UpdateDialogTheme : 0;
+        AlertDialog.Builder builder = dialogTheme != 0
+                ? new AlertDialog.Builder(this, dialogTheme)
+                : new AlertDialog.Builder(this);
+        builder.setIcon(android.R.drawable.ic_dialog_info)
                 .setTitle("Update available")
                 .setMessage("ORYN " + update.version + " is available. "
                         + "You are using version " + installedVersion + ".")

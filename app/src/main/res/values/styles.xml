@@ -7,4 +7,5 @@
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowNoTitle">true</item>
     </style>
+    <style name="UpdateDialogTheme" parent="@android:style/Theme.Holo.Dialog.Alert" />
 </resources>
