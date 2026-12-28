@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.2
+
+- Expand the Appearance palette from 9 to 28 choices, showing 9 immediately and 19 more in a responsive grid.
+- Replace the Dark theme glyph with a clearer Material-style crescent icon.
+- Rework shared portrait/landscape clock metrics and reserve a consistent date area to prevent watch-face content from colliding with date labels or being clipped on short landscape displays.
+- Add automated HTML, palette-catalogue, face-count, and viewport-safe-area regression checks to Android CI.
+
 ## 2.0.1
 
 - Replace legacy Holo update prompts with platform-native Material dialogs on Android 5.0+, selecting light or dark framework styling from the system night mode; retain a compatible legacy dialog on Android 4.0.4.

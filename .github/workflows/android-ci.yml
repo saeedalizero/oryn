@@ -49,6 +49,9 @@ jobs:
       - name: Verify release readiness
         run: bash scripts/verify-release-readiness.sh
 
+      - name: Verify watch-face HTML and theme palette
+        run: node scripts/verify-clock-html.js
+
       - name: Build debug and release APKs
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug assembleRelease
 
