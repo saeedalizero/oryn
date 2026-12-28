@@ -1,11 +1,19 @@
 # Changelog
 
-## 0.8.0 — in development
+## 0.9.0 — in development
 
-- Add a repeatable CI release-readiness check for API 15 minimum support, application identity, semantic version metadata, legacy v1 APK signing, and the permission-free manifest.
+- Add an optional background check for the latest stable GitHub release, throttled to once per 24 hours after a successful check.
+- Show an **Update** / **Skip this version** dialog only when a newer release is available; skipped versions stay dismissed until a later release.
+- Never force updates or interrupt clock use when offline, when the network check fails, or when the prompt is dismissed.
+- Open the release page only after the user chooses Update; do not silently download or install APKs.
+- Add semantic version comparison tests and TLS 1.2 compatibility for supported Android 4.1–4.4 devices.
+
+## 0.8.0 — published
+
+- Add a repeatable CI release-readiness check for API 15 minimum support, application identity, semantic version metadata, legacy v1 APK signing, and release manifest checks.
 - Add a documented legacy Android QA checklist for clean installs, signed updates, display, gestures, time/date handling, and lifecycle behavior.
 - Carry forward focused ticker lifecycle hardening and regression tests.
-- Review accessibility, idle behavior, startup, and release packaging ahead of the 0.9.0 feature freeze.
+- Publish the signed v0.8.0 APK.
 
 ## 0.7.0 — published
 
@@ -56,4 +64,4 @@
 
 - First full-screen time and date display.
 - Four clock designs and four swipe-cycling palettes.
-- Offline operation with no runtime permissions.
+- Offline operation.

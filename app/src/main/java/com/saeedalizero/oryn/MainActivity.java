@@ -1,14 +1,42 @@
 package com.saeedalizero.oryn;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.net.Uri;
+import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.Toast;
+
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.URL;
+
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLSocketFactory;
 
 public final class MainActivity extends Activity {
+    private static final String UPDATE_PREFERENCES = "oryn_update_preferences";
+    private static final String KEY_LAST_SUCCESSFUL_CHECK = "last_successful_check";
+    private static final String KEY_SKIPPED_VERSION = "skipped_version";
+    private static final long UPDATE_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L;
+    private static final String LATEST_RELEASE_API =
+            "https://api.github.com/repos/saeedalizero/oryn/releases/latest";
+    private static final String RELEASE_PAGE_PREFIX =
+            "https://github.com/saeedalizero/oryn/releases/";
+
     private ClockView clockView;
+    private AsyncTask<Void, Void, UpdateInfo> updateCheckTask;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -21,6 +49,149 @@ public final class MainActivity extends Activity {
         clockView = new ClockView(this);
         setContentView(clockView);
         hideSystemUi();
+        checkForUpdates();
+    }
+
+    private void checkForUpdates() {
+        final SharedPreferences preferences =
+                getSharedPreferences(UPDATE_PREFERENCES, MODE_PRIVATE);
+        long lastCheck = preferences.getLong(KEY_LAST_SUCCESSFUL_CHECK, 0L);
+        if (System.currentTimeMillis() - lastCheck < UPDATE_CHECK_INTERVAL_MS) {
+            return;
+        }
+
+        updateCheckTask = new AsyncTask<Void, Void, UpdateInfo>() {
+            @Override
+            protected UpdateInfo doInBackground(Void... ignored) {
+                return fetchLatestRelease();
+            }
+
+            @Override
+            protected void onPostExecute(UpdateInfo update) {
+                updateCheckTask = null;
+                if (update == null || isFinishing()) {
+                    return;
+                }
+
+                preferences.edit()
+                        .putLong(KEY_LAST_SUCCESSFUL_CHECK, System.currentTimeMillis())
+                        .apply();
+
+                String installedVersion = getInstalledVersion();
+                String skippedVersion = preferences.getString(KEY_SKIPPED_VERSION, "");
+                if (!UpdateVersionPolicy.isNewer(update.version, installedVersion)
+                        || update.version.equals(skippedVersion)) {
+                    return;
+                }
+
+                showOptionalUpdateDialog(update, installedVersion, preferences);
+            }
+        };
+        updateCheckTask.execute();
+    }
+
+    private UpdateInfo fetchLatestRelease() {
+        HttpsURLConnection connection = null;
+        try {
+            URL url = new URL(LATEST_RELEASE_API);
+            connection = (HttpsURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(7000);
+            connection.setReadTimeout(7000);
+            connection.setInstanceFollowRedirects(true);
+            connection.setRequestProperty("Accept", "application/vnd.github+json");
+            connection.setRequestProperty("User-Agent", "ORYN-Android");
+
+            // TLS 1.2 exists on API 16–19 but is not enabled by default there.
+            if (Build.VERSION.SDK_INT >= 16 && Build.VERSION.SDK_INT < 20) {
+                SSLSocketFactory factory =
+                        (SSLSocketFactory) SSLSocketFactory.getDefault();
+                connection.setSSLSocketFactory(new Tls12SocketFactory(factory));
+            }
+
+            if (connection.getResponseCode() != HttpsURLConnection.HTTP_OK) {
+                return null;
+            }
+
+            InputStream stream = connection.getInputStream();
+            BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"));
+            StringBuilder response = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                response.append(line);
+                if (response.length() > 65536) {
+                    return null;
+                }
+            }
+            reader.close();
+
+            JSONObject release = new JSONObject(response.toString());
+            String tag = release.optString("tag_name", "");
+            String version = tag.startsWith("v") ? tag.substring(1) : tag;
+            String releasePage = release.optString("html_url", "");
+            if (!UpdateVersionPolicy.isValid(version)
+                    || !releasePage.startsWith(RELEASE_PAGE_PREFIX)) {
+                return null;
+            }
+            return new UpdateInfo(version, releasePage);
+        } catch (Exception ignored) {
+            // Network, TLS, API, and parsing errors never interrupt the clock experience.
+            return null;
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
+    private String getInstalledVersion() {
+        try {
+            PackageInfo packageInfo =
+                    getPackageManager().getPackageInfo(getPackageName(), 0);
+            return packageInfo.versionName;
+        } catch (Exception ignored) {
+            return "";
+        }
+    }
+
+    private void showOptionalUpdateDialog(final UpdateInfo update,
+                                          String installedVersion,
+                                          final SharedPreferences preferences) {
+        if (isFinishing()) {
+            return;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Update available")
+                .setMessage("ORYN " + update.version + " is available. "
+                        + "You are using version " + installedVersion + ".")
+                .setPositiveButton("Update", (dialog, which) -> openReleasePage(update.url))
+                .setNegativeButton("Skip this version", (dialog, which) ->
+                        preferences.edit()
+                                .putString(KEY_SKIPPED_VERSION, update.version)
+                                .apply())
+                .setCancelable(true)
+                .show();
+    }
+
+    private void openReleasePage(String releasePage) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(releasePage));
+            startActivity(intent);
+        } catch (ActivityNotFoundException exception) {
+            Toast.makeText(this, "No browser is available to open the update page.",
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static final class UpdateInfo {
+        final String version;
+        final String url;
+
+        UpdateInfo(String version, String url) {
+            this.version = version;
+            this.url = url;
+        }
     }
 
     private void hideSystemUi() {
@@ -60,5 +231,14 @@ public final class MainActivity extends Activity {
         if (clockView != null) {
             clockView.refreshTimeAndSchedule();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (updateCheckTask != null) {
+            updateCheckTask.cancel(true);
+            updateCheckTask = null;
+        }
+        super.onDestroy();
     }
 }
