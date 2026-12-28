@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.3
+
+- Give each of the 56 watch-face designs its own responsive scale/position profile, fitted against viewport width, height, and the date-label safe area.
+- Correct the six analog-face indices that previously selected an invalid internal range, and keep long date labels inside compact screens.
+- Apply the active palette across the clock menu, Settings cards, theme choices, switches, action controls, and update dialog; refresh system appearance colors where the WebView supports them.
+- Replace the native update prompt with a Material 3 Expressive-style in-app popup showing installed and available versions, release notes, and Update Now / Later actions.
+- Expand regression coverage across compact, portrait, landscape, square, and high-resolution viewports while preserving Android API 15+ compatibility.
+
 ## 2.0.2
 
 - Expand the Appearance palette from 9 to 28 choices, showing 9 immediately and 19 more in a responsive grid.

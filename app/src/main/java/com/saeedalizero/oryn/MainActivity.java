@@ -1,11 +1,9 @@
 package com.saeedalizero.oryn;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.graphics.Color;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
@@ -31,8 +29,6 @@ import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLSocketFactory;
 
 public final class MainActivity extends Activity {
-    private static final String UPDATE_PREFERENCES = "oryn_update_preferences";
-    private static final String KEY_SKIPPED_VERSION = "skipped_version";
     private static final String LATEST_RELEASE_API =
             "https://api.github.com/repos/saeedalizero/oryn/releases/latest";
     private static final String RELEASE_PAGE_PREFIX =
@@ -41,6 +37,9 @@ public final class MainActivity extends Activity {
     private WebView clockWebView;
     private boolean settingsVisible;
     private AsyncTask<Void, Void, UpdateInfo> updateCheckTask;
+    private UpdateInfo pendingUpdate;
+    private boolean pageReady;
+    private boolean updateDialogVisible;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,6 +69,15 @@ public final class MainActivity extends Activity {
                     settingsVisible = url.endsWith("open");
                     return true;
                 }
+                if (url.startsWith("oryn-dialog:")) {
+                    updateDialogVisible = url.endsWith("open");
+                    return true;
+                }
+                if (url.startsWith("oryn-update:")) {
+                    String releasePage = Uri.decode(url.substring("oryn-update:".length()));
+                    if (releasePage.startsWith(RELEASE_PAGE_PREFIX)) openReleasePage(releasePage);
+                    return true;
+                }
                 if (url.startsWith("oryn-share:")) {
                     try {
                         String shareText = Uri.decode(url.substring("oryn-share:".length()));
@@ -97,6 +105,19 @@ public final class MainActivity extends Activity {
                 }
                 return false;
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (url != null && url.startsWith("file:")) {
+                    pageReady = true;
+                    if (pendingUpdate != null && !isFinishing()) {
+                        UpdateInfo update = pendingUpdate;
+                        pendingUpdate = null;
+                        showOptionalUpdateDialog(update, getInstalledVersion());
+                    }
+                }
+            }
         });
         clockWebView.setBackgroundColor(Color.BLACK);
         clockWebView.setHorizontalScrollBarEnabled(false);
@@ -108,8 +129,6 @@ public final class MainActivity extends Activity {
     }
 
     private void checkForUpdates() {
-        final SharedPreferences preferences =
-                getSharedPreferences(UPDATE_PREFERENCES, MODE_PRIVATE);
         updateCheckTask = new AsyncTask<Void, Void, UpdateInfo>() {
             @Override
             protected UpdateInfo doInBackground(Void... ignored) {
@@ -124,13 +143,9 @@ public final class MainActivity extends Activity {
                 }
 
                 String installedVersion = getInstalledVersion();
-                String skippedVersion = preferences.getString(KEY_SKIPPED_VERSION, "");
-                if (!UpdateVersionPolicy.isNewer(update.version, installedVersion)
-                        || update.version.equals(skippedVersion)) {
-                    return;
-                }
-
-                showOptionalUpdateDialog(update, installedVersion, preferences);
+                if (!UpdateVersionPolicy.isNewer(update.version, installedVersion)) return;
+                if (!pageReady) { pendingUpdate = update; return; }
+                showOptionalUpdateDialog(update, installedVersion);
             }
         };
         updateCheckTask.execute();
@@ -175,11 +190,10 @@ public final class MainActivity extends Activity {
             String tag = release.optString("tag_name", "");
             String version = tag.startsWith("v") ? tag.substring(1) : tag;
             String releasePage = release.optString("html_url", "");
-            if (!UpdateVersionPolicy.isValid(version)
-                    || !releasePage.startsWith(RELEASE_PAGE_PREFIX)) {
-                return null;
-            }
-            return new UpdateInfo(version, releasePage);
+            String notes = release.optString("body", "");
+            if (notes.length() > 2500) notes = notes.substring(0, 2500);
+            if (!UpdateVersionPolicy.isValid(version) || !releasePage.startsWith(RELEASE_PAGE_PREFIX)) return null;
+            return new UpdateInfo(version, releasePage, notes);
         } catch (Exception ignored) {
             // Network, TLS, API, and parsing errors never interrupt the clock experience.
             return null;
@@ -200,35 +214,13 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private void showOptionalUpdateDialog(final UpdateInfo update,
-                                          String installedVersion,
-                                          final SharedPreferences preferences) {
-        if (isFinishing()) {
-            return;
-        }
-
-        int dialogTheme = 0;
-        if (Build.VERSION.SDK_INT >= 21) {
-            boolean darkMode = (getResources().getConfiguration().uiMode
-                    & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-            dialogTheme = darkMode
-                    ? R.style.UpdateDialogThemeDark
-                    : R.style.UpdateDialogThemeLight;
-        }
-        AlertDialog.Builder builder = dialogTheme != 0
-                ? new AlertDialog.Builder(this, dialogTheme)
-                : new AlertDialog.Builder(this);
-        builder.setIcon(android.R.drawable.ic_dialog_info)
-                .setTitle("Update available")
-                .setMessage("ORYN " + update.version + " is available. "
-                        + "You are using version " + installedVersion + ".")
-                .setPositiveButton("Update", (dialog, which) -> openReleasePage(update.url))
-                .setNegativeButton("Skip this version", (dialog, which) ->
-                        preferences.edit()
-                                .putString(KEY_SKIPPED_VERSION, update.version)
-                                .apply())
-                .setCancelable(true)
-                .show();
+    private void showOptionalUpdateDialog(UpdateInfo update, String installedVersion) {
+        if (isFinishing() || clockWebView == null) return;
+        String script = "showUpdateDialog(" + JSONObject.quote(update.version) + ","
+                + JSONObject.quote(installedVersion) + "," + JSONObject.quote(update.notes)
+                + "," + JSONObject.quote(update.url) + ")";
+        if (Build.VERSION.SDK_INT >= 19) clockWebView.evaluateJavascript(script, null);
+        else clockWebView.loadUrl("javascript:" + script);
     }
 
     private void openReleasePage(String releasePage) {
@@ -244,11 +236,8 @@ public final class MainActivity extends Activity {
     private static final class UpdateInfo {
         final String version;
         final String url;
-
-        UpdateInfo(String version, String url) {
-            this.version = version;
-            this.url = url;
-        }
+        final String notes;
+        UpdateInfo(String version, String url, String notes) { this.version = version; this.url = url; this.notes = notes; }
     }
 
     private void hideSystemUi() {
@@ -275,6 +264,12 @@ public final class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (updateDialogVisible && clockWebView != null) {
+            if (Build.VERSION.SDK_INT >= 19) clockWebView.evaluateJavascript("closeUpdateDialogFromAndroid()", null);
+            else clockWebView.loadUrl("javascript:closeUpdateDialogFromAndroid()");
+            updateDialogVisible = false;
+            return;
+        }
         if (settingsVisible && clockWebView != null) {
             // Keep the clock on screen; close settings when Android's Back action is used.
             if (Build.VERSION.SDK_INT >= 19) {
