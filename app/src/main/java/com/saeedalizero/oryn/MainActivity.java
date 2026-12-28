@@ -3,6 +3,7 @@ package com.saeedalizero.oryn;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.graphics.Color;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
@@ -14,6 +15,9 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import org.json.JSONObject;
@@ -36,7 +40,7 @@ public final class MainActivity extends Activity {
     private static final String RELEASE_PAGE_PREFIX =
             "https://github.com/saeedalizero/oryn/releases/";
 
-    private ClockView clockView;
+    private WebView clockWebView;
     private AsyncTask<Void, Void, UpdateInfo> updateCheckTask;
 
     @Override
@@ -47,8 +51,22 @@ public final class MainActivity extends Activity {
         window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        clockView = new ClockView(this);
-        setContentView(clockView);
+        clockWebView = new WebView(this);
+        WebSettings webSettings = clockWebView.getSettings();
+        webSettings.setJavaScriptEnabled(true);
+        // The bundled clock uses localStorage for the last selected face and theme.
+        // DOM storage survives process death, force-stop, and clearing the WebView cache.
+        webSettings.setDomStorageEnabled(true);
+        webSettings.setDatabaseEnabled(true);
+        webSettings.setAllowFileAccess(true);
+        webSettings.setSupportZoom(false);
+        webSettings.setBuiltInZoomControls(false);
+        clockWebView.setWebViewClient(new WebViewClient());
+        clockWebView.setBackgroundColor(Color.BLACK);
+        clockWebView.setHorizontalScrollBarEnabled(false);
+        clockWebView.setVerticalScrollBarEnabled(false);
+        setContentView(clockWebView);
+        clockWebView.loadUrl("file:///android_asset/clock-screensaver.html");
         hideSystemUi();
         checkForUpdates();
     }
@@ -196,7 +214,7 @@ public final class MainActivity extends Activity {
     }
 
     private void hideSystemUi() {
-        if (clockView == null) {
+        if (clockWebView == null) {
             return;
         }
 
@@ -214,7 +232,7 @@ public final class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
             flags |= View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
         }
-        clockView.setSystemUiVisibility(flags);
+        clockWebView.setSystemUiVisibility(flags);
     }
 
     @Override
@@ -228,11 +246,11 @@ public final class MainActivity extends Activity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        if (clockView != null) {
+        if (clockWebView != null) {
             // The manifest keeps this Activity alive across sensor-driven rotation.
-            // Re-measure and redraw the clock using the new portrait/landscape bounds.
-            clockView.requestLayout();
-            clockView.refreshTimeAndSchedule();
+            // The bundled HTML also listens for orientationchange and recalculates its canvas.
+            clockWebView.requestLayout();
+            clockWebView.invalidate();
             hideSystemUi();
         }
     }
@@ -241,9 +259,17 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         hideSystemUi();
-        if (clockView != null) {
-            clockView.refreshTimeAndSchedule();
+        if (clockWebView != null) {
+            clockWebView.onResume();
         }
+    }
+
+    @Override
+    protected void onPause() {
+        if (clockWebView != null) {
+            clockWebView.onPause();
+        }
+        super.onPause();
     }
 
     @Override
@@ -251,6 +277,12 @@ public final class MainActivity extends Activity {
         if (updateCheckTask != null) {
             updateCheckTask.cancel(true);
             updateCheckTask = null;
+        }
+        if (clockWebView != null) {
+            clockWebView.stopLoading();
+            clockWebView.loadUrl("about:blank");
+            clockWebView.destroy();
+            clockWebView = null;
         }
         super.onDestroy();
     }
