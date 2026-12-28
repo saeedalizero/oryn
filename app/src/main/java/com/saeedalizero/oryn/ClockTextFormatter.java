@@ -27,6 +27,14 @@ public final class ClockTextFormatter {
                 + (hour < 12 ? " AM" : " PM");
     }
 
+    /** Returns the AM/PM suffix for 12-hour displays, or an empty value for 24-hour time. */
+    public static String formatPeriod(Calendar time, boolean use24Hour) {
+        if (use24Hour) {
+            return "";
+        }
+        return time.get(Calendar.HOUR_OF_DAY) < 12 ? "AM" : "PM";
+    }
+
     public static String formatDate(Calendar date, Locale locale) {
         Locale safeLocale = locale == null ? Locale.getDefault() : locale;
         SimpleDateFormat formatter =

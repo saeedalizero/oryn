@@ -78,4 +78,7 @@ jobs:
           tag_name: ${{ inputs.version || github.ref_name }}
           name: ORYN ${{ inputs.version || github.ref_name }}
           generate_release_notes: true
+          body: |
+            ## Updating ORYN
+            Install this APK over your existing ORYN installation. Uninstalling is not required when you use the same signing key and the version code is higher.
           files: app/build/outputs/apk/release/*.apk

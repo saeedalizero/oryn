@@ -111,6 +111,7 @@ public final class ClockView extends View {
         boolean use24Hour = DateFormat.is24HourFormat(getContext());
         timeText = ClockTextFormatter.formatTime(now, use24Hour);
         dateText = ClockTextFormatter.formatDate(now, Locale.getDefault());
+        setContentDescription(timeText + ", " + dateText);
     }
 
     @Override
@@ -169,8 +170,8 @@ public final class ClockView extends View {
         float height = getHeight();
         float timeSize = Math.min(width * 0.205f, height * 0.19f);
 
-        configureText(timeSize, palette.foreground, Paint.Align.CENTER);
-        canvas.drawText(timeText, width / 2f, height * 0.51f, paint);
+        drawCenteredFittedText(canvas, timeText, width / 2f, height * 0.51f,
+                timeSize, width * 0.92f, palette.foreground);
 
         drawDate(canvas, palette, height * 0.51f + timeSize * 0.62f);
         drawAccent(canvas, palette, width / 2f, height * 0.51f + timeSize * 0.95f, width * 0.12f);
@@ -271,14 +272,35 @@ public final class ClockView extends View {
         canvas.drawText(hours, left.centerX(), centerY + size * 0.27f, paint);
         canvas.drawText(minutes, right.centerX(), centerY + size * 0.27f, paint);
 
-        drawDate(canvas, palette, height * 0.68f);
+        String period = ClockTextFormatter.formatPeriod(
+                Calendar.getInstance(), DateFormat.is24HourFormat(getContext()));
+        if (!period.isEmpty()) {
+            float periodSize = Math.min(20f * getResources().getDisplayMetrics().scaledDensity,
+                    size * 0.24f);
+            drawCenteredFittedText(canvas, period, width / 2f, height * 0.70f,
+                    periodSize, width * 0.40f, palette.accent);
+        }
+        drawDate(canvas, palette, height * 0.80f);
     }
 
     private void drawDate(Canvas canvas, Palette palette, float y) {
         float size = Math.min(18f * getResources().getDisplayMetrics().scaledDensity,
                 getWidth() * 0.045f);
-        configureText(size, palette.secondary, Paint.Align.CENTER);
-        canvas.drawText(dateText, getWidth() / 2f, y, paint);
+        drawCenteredFittedText(canvas, dateText, getWidth() / 2f, y,
+                size, getWidth() * 0.90f, palette.secondary);
+    }
+
+    /** Draw centered text at its preferred size, shrinking only when the available width requires it. */
+    private void drawCenteredFittedText(Canvas canvas, String text, float centerX, float baseline,
+                                        float preferredSize, float maxWidth, int color) {
+        configureText(preferredSize, color, Paint.Align.CENTER);
+        float measuredWidth = paint.measureText(text);
+        if (measuredWidth > maxWidth && measuredWidth > 0f) {
+            float density = getResources().getDisplayMetrics().scaledDensity;
+            float minimumSize = Math.max(12f * density, preferredSize * maxWidth / measuredWidth);
+            paint.setTextSize(minimumSize);
+        }
+        canvas.drawText(text, centerX, baseline, paint);
     }
 
     private void drawAccent(Canvas canvas, Palette palette, float cx, float cy, float width) {

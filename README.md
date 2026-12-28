@@ -43,14 +43,19 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Releases
 
-The project begins at **0.1.0**. Development releases will progress through the 0.x series. Version **1.0.0** is reserved for the first stable release after the 0.9 milestone.
+The project begins at **0.1.0** and is now at **0.2.0**. Development releases will progress through the 0.x series. Version **1.0.0** is reserved for the first stable release after the 0.9 milestone.
 
 To publish an installable release, configure the private signing secrets described in [Android release signing](docs/ANDROID_SIGNING.md), then run **Actions → Publish GitHub Release → Run workflow** with the desired version tag. The release workflow refuses to publish without the signing secrets.
+
+
+### Installing updates
+
+Install each signed release over the existing ORYN app. **Uninstalling is not required** as long as the application ID stays the same, the version code increases, and every release is signed with the same private keystore. Keep a secure backup of that keystore; a different signing key prevents Android from updating the installed app.
 
 ## Roadmap
 
 - [x] 0.1.0 — first full-screen clock, date, swipe navigation, and theme/layout cycling
-- [ ] 0.2.0 — accessibility and small-screen refinements
+- [x] 0.2.0 — small-screen text fitting and correct AM/PM display in split layout
 - [ ] 0.3.0 — layout and rendering polish
 - [ ] 0.4.0 — device compatibility fixes
 - [ ] 0.5.0 — performance and lifecycle review
