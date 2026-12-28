@@ -10,9 +10,14 @@ import static org.junit.Assert.assertEquals;
 
 public class ClockTextFormatterTest {
     private Calendar timeAt(int hour, int minute) {
-        Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"), Locale.US);
+        return timeAt("UTC", 2026, Calendar.JANUARY, 1, hour, minute);
+    }
+
+    private Calendar timeAt(String timeZoneId, int year, int month, int day,
+                            int hour, int minute) {
+        Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone(timeZoneId), Locale.US);
         calendar.clear();
-        calendar.set(2026, Calendar.JANUARY, 1, hour, minute, 0);
+        calendar.set(year, month, day, hour, minute, 0);
         return calendar;
     }
 
@@ -95,5 +100,35 @@ public class ClockTextFormatterTest {
     public void dateFormatUsesTheProvidedLocaleAndCalendarTimeZone() {
         assertEquals("Thursday, 1 January 2026",
                 ClockTextFormatter.formatDate(timeAt(0, 0), Locale.US));
+    }
+
+    @Test
+    public void dateFormatUsesCalendarTimeZoneAcrossUtcDateBoundary() {
+        Calendar localMidnight = timeAt(
+                "Pacific/Kiritimati", 2026, Calendar.JANUARY, 1, 0, 30);
+
+        assertEquals("Thursday, 1 January 2026",
+                ClockTextFormatter.formatDate(localMidnight, Locale.US));
+    }
+
+    @Test
+    public void dateFormatKeepsPreviousLocalDateWestOfUtc() {
+        Calendar localLateEvening = timeAt(
+                "America/Los_Angeles", 2025, Calendar.DECEMBER, 31, 23, 30);
+
+        assertEquals("Wednesday, 31 December 2025",
+                ClockTextFormatter.formatDate(localLateEvening, Locale.US));
+    }
+
+    @Test
+    public void dateFormatUsesDefaultLocaleWhenNoLocaleIsProvided() {
+        Locale originalDefault = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.US);
+            assertEquals("Thursday, 1 January 2026",
+                    ClockTextFormatter.formatDate(timeAt(0, 0), null));
+        } finally {
+            Locale.setDefault(originalDefault);
+        }
     }
 }
