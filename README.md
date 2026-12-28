@@ -66,7 +66,7 @@ See the detailed [ORYN Development Roadmap](ROADMAP.md) for milestone scope, sta
 - [x] 0.5.0 — rendering efficiency, cached clock draw state, and lower drawing overhead
 - [x] 0.6.0 — responsive typography and clock-label fitting across layouts
 - [x] 0.7.0 — legacy Android regression coverage for time formats, date/time-zone boundaries, and minute scheduling
-- [ ] 0.8.0 — release-candidate readiness, compatibility QA and signing checks
+- [x] 0.8.0 — release-candidate readiness, compatibility QA and signing checks
 - [ ] 0.9.0 — feature freeze and final compatibility testing
 - [ ] **1.0.0 — stable release with 100+ watch faces**
 
