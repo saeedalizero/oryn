@@ -270,9 +270,11 @@ public final class ClockView extends View {
         float height = getHeight();
         float size = Math.min(width * 0.30f, height * 0.22f);
 
-        configureText(size, palette.foreground, Paint.Align.CENTER);
-        canvas.drawText(hourText, width / 2f, height * 0.43f, paint);
-        canvas.drawText(minuteText, width / 2f, height * 0.65f, paint);
+        float maxTimeWidth = width * 0.82f;
+        drawCenteredFittedText(canvas, hourText, width / 2f, height * 0.43f,
+                size, maxTimeWidth, palette.foreground);
+        drawCenteredFittedText(canvas, minuteText, width / 2f, height * 0.65f,
+                size, maxTimeWidth, palette.foreground);
 
         if (!periodText.isEmpty()) {
             configureText(Math.max(14f, size * 0.16f), palette.accent, Paint.Align.CENTER);
@@ -347,9 +349,13 @@ public final class ClockView extends View {
         canvas.drawRoundRect(leftPanelBounds, size * 0.22f, size * 0.22f, paint);
         canvas.drawRoundRect(rightPanelBounds, size * 0.22f, size * 0.22f, paint);
 
-        configureText(size * 0.78f, palette.foreground, Paint.Align.CENTER);
-        canvas.drawText(hourText, leftPanelBounds.centerX(), centerY + size * 0.27f, paint);
-        canvas.drawText(minuteText, rightPanelBounds.centerX(), centerY + size * 0.27f, paint);
+        float panelTextSize = size * 0.78f;
+        drawCenteredFittedText(canvas, hourText, leftPanelBounds.centerX(),
+                centerY + size * 0.27f, panelTextSize,
+                leftPanelBounds.width() * 0.84f, palette.foreground);
+        drawCenteredFittedText(canvas, minuteText, rightPanelBounds.centerX(),
+                centerY + size * 0.27f, panelTextSize,
+                rightPanelBounds.width() * 0.84f, palette.foreground);
 
         if (!periodText.isEmpty()) {
             float periodSize = Math.min(20f * getResources().getDisplayMetrics().scaledDensity,
@@ -374,8 +380,8 @@ public final class ClockView extends View {
         float measuredWidth = paint.measureText(text);
         if (measuredWidth > maxWidth && measuredWidth > 0f) {
             float density = getResources().getDisplayMetrics().scaledDensity;
-            float minimumSize = Math.max(12f * density, preferredSize * maxWidth / measuredWidth);
-            paint.setTextSize(minimumSize);
+            paint.setTextSize(ClockTextSizing.fittedTextSize(
+                    preferredSize, measuredWidth, maxWidth, 12f * density));
         }
         canvas.drawText(text, centerX, baseline, paint);
     }
