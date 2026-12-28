@@ -43,9 +43,9 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Releases
 
-The project began at **0.1.0**. The current development version on this branch is **0.5.0**. Version **1.0.0** is reserved for the first stable release after the 0.9 milestone.
+The latest published release is **0.5.0**. The next development milestone is **0.6.0**. Version **1.0.0** remains reserved for the stable release after the 0.9 milestone.
 
-**Published releases:** [v0.1.0](https://github.com/saeedalizero/oryn/releases/tag/v0.1.0), [v0.2.0](https://github.com/saeedalizero/oryn/releases/tag/v0.2.0), [v0.3.0](https://github.com/saeedalizero/oryn/releases/tag/v0.3.0), and [v0.4.0](https://github.com/saeedalizero/oryn/releases/tag/v0.4.0) each include a downloadable signed APK.
+**Published releases with signed APKs:** [v0.1.0](https://github.com/saeedalizero/oryn/releases/tag/v0.1.0), [v0.2.0](https://github.com/saeedalizero/oryn/releases/tag/v0.2.0), [v0.3.0](https://github.com/saeedalizero/oryn/releases/tag/v0.3.0), [v0.4.0](https://github.com/saeedalizero/oryn/releases/tag/v0.4.0), and [v0.5.0](https://github.com/saeedalizero/oryn/releases/tag/v0.5.0).
 
 The **Publish GitHub Release** workflow runs automatically after pushes to `main`. It reads the version from `app/build.gradle`, builds the APK with the configured signing key, and publishes a GitHub Release. A repeated push for an already-published version is skipped. To publish manually from a selected source ref, use **Actions → Publish GitHub Release → Run workflow**.
 
@@ -63,8 +63,8 @@ See the detailed [ORYN Development Roadmap](ROADMAP.md) for milestone scope, sta
 - [x] 0.2.0 — small-screen text fitting and correct AM/PM display in split layout
 - [x] 0.3.0 — minute-aligned refresh and time/date/time-zone resynchronization
 - [x] 0.4.0 — density-aware gesture handling and foreground/background lifecycle fixes
-- [ ] 0.5.0 — rendering efficiency and clock draw-state optimization
-- [ ] 0.6.0 — visual consistency pass
+- [x] 0.5.0 — rendering efficiency, cached clock draw state, and lower drawing overhead
+- [ ] 0.6.0 — visual consistency and interaction polish
 - [ ] 0.7.0 — regression testing on legacy Android
 - [ ] 0.8.0 — release-candidate preparation
 - [ ] 0.9.0 — feature freeze and final compatibility testing
