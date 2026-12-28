@@ -2,10 +2,11 @@
 
 ## 0.7.0 — in development
 
-- Begin a dedicated legacy Android compatibility and regression-testing cycle.
-- Expand coverage for Android 4.0.4 (API 15)+ behavior, including immersive/full-screen recovery, swipe interaction, and screen-awake lifecycle.
-- Add regression checks for 12-hour/24-hour time, localized date formatting, date/time-zone changes, and lifecycle resynchronization.
-- Keep API-specific behavior guarded and preserve the lightweight Java-only runtime.
+- Add an explicit lifecycle policy for minute-ticker scheduling so detached or hidden clock views never keep a refresh callback running.
+- Add regression tests for attached/visible, detached, and hidden ticker states.
+- Expand date-format tests for local-date boundaries across UTC offsets and default-locale fallback.
+- Continue compatibility coverage for Android 4.0.4 (API 15)+, 12-hour/24-hour time, and time/date/time-zone resynchronization.
+- Preserve the lightweight Java-only runtime and guard newer platform UI flags by Android API level.
 
 ## 0.6.0 — published
 
