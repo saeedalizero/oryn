@@ -11,20 +11,26 @@ public final class ClockTextFormatter {
         // Utility class.
     }
 
-    public static String formatTime(Calendar time, boolean use24Hour) {
+    public static String formatHour(Calendar time, boolean use24Hour) {
         int hour = time.get(Calendar.HOUR_OF_DAY);
-        int minute = time.get(Calendar.MINUTE);
-
         if (use24Hour) {
-            return twoDigits(hour) + ":" + twoDigits(minute);
+            return twoDigits(hour);
         }
 
         int displayHour = hour % 12;
         if (displayHour == 0) {
             displayHour = 12;
         }
-        return twoDigits(displayHour) + ":" + twoDigits(minute)
-                + (hour < 12 ? " AM" : " PM");
+        return twoDigits(displayHour);
+    }
+
+    public static String formatMinute(Calendar time) {
+        return twoDigits(time.get(Calendar.MINUTE));
+    }
+
+    public static String formatTime(Calendar time, boolean use24Hour) {
+        String formattedTime = formatHour(time, use24Hour) + ":" + formatMinute(time);
+        return use24Hour ? formattedTime : formattedTime + " " + formatPeriod(time, false);
     }
 
     /** Returns the AM/PM suffix for 12-hour displays, or an empty value for 24-hour time. */

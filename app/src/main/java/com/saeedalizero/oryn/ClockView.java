@@ -22,13 +22,23 @@ public final class ClockView extends View {
     private static final int STYLE_COUNT = 4;
     private static final int THEME_COUNT = 4;
     private static final int PAGE_COUNT = STYLE_COUNT * THEME_COUNT;
+    private static final Typeface CLOCK_TYPEFACE =
+            Typeface.create("sans-serif", Typeface.NORMAL);
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Handler handler = new Handler();
     private final GestureDetector gestures;
+    private final RectF leftPanelBounds = new RectF();
+    private final RectF rightPanelBounds = new RectF();
+    private final RectF accentBounds = new RectF();
     private int page = 0;
     private String timeText = "";
+    private String hourText = "";
+    private String minuteText = "";
+    private String periodText = "";
     private String dateText = "";
+    private int currentHourOfDay;
+    private int currentMinute;
 
     private final Runnable ticker = new Runnable() {
         @Override
@@ -82,7 +92,9 @@ public final class ClockView extends View {
     public ClockView(Context context) {
         super(context);
         setFocusable(true);
-        setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+
+        // Let Android use the normal hardware-accelerated Canvas path where available.
+        // The view contains no effects that require forcing software rendering.
 
         ViewConfiguration configuration = ViewConfiguration.get(context);
         float density = context.getResources().getDisplayMetrics().density;
@@ -136,6 +148,11 @@ public final class ClockView extends View {
     private void updateTime() {
         Calendar now = Calendar.getInstance();
         boolean use24Hour = DateFormat.is24HourFormat(getContext());
+        currentHourOfDay = now.get(Calendar.HOUR_OF_DAY);
+        currentMinute = now.get(Calendar.MINUTE);
+        hourText = ClockTextFormatter.formatHour(now, use24Hour);
+        minuteText = ClockTextFormatter.formatMinute(now);
+        periodText = ClockTextFormatter.formatPeriod(now, use24Hour);
         timeText = ClockTextFormatter.formatTime(now, use24Hour);
         dateText = ClockTextFormatter.formatDate(now, Locale.getDefault());
         setContentDescription(timeText + ", " + dateText);
@@ -233,7 +250,7 @@ public final class ClockView extends View {
         paint.setColor(color);
         paint.setTextAlign(align);
         paint.setTextSize(size);
-        paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+        paint.setTypeface(CLOCK_TYPEFACE);
     }
 
     private void drawDigital(Canvas canvas, Palette palette) {
@@ -251,19 +268,15 @@ public final class ClockView extends View {
     private void drawStacked(Canvas canvas, Palette palette) {
         float width = getWidth();
         float height = getHeight();
-        String[] parts = timeText.split(":");
-        String hours = parts.length > 0 ? parts[0] : timeText;
-        String minutes = parts.length > 1 ? parts[1].replaceAll("[^0-9].*", "") : "";
-
         float size = Math.min(width * 0.30f, height * 0.22f);
-        configureText(size, palette.foreground, Paint.Align.CENTER);
-        canvas.drawText(hours, width / 2f, height * 0.43f, paint);
-        canvas.drawText(minutes, width / 2f, height * 0.65f, paint);
 
-        if (timeText.endsWith("AM") || timeText.endsWith("PM")) {
+        configureText(size, palette.foreground, Paint.Align.CENTER);
+        canvas.drawText(hourText, width / 2f, height * 0.43f, paint);
+        canvas.drawText(minuteText, width / 2f, height * 0.65f, paint);
+
+        if (!periodText.isEmpty()) {
             configureText(Math.max(14f, size * 0.16f), palette.accent, Paint.Align.CENTER);
-            canvas.drawText(timeText.substring(timeText.length() - 2),
-                    width / 2f, height * 0.70f, paint);
+            canvas.drawText(periodText, width / 2f, height * 0.70f, paint);
         }
         drawDate(canvas, palette, height * 0.79f);
     }
@@ -294,10 +307,8 @@ public final class ClockView extends View {
                     paint);
         }
 
-        Calendar now = Calendar.getInstance();
-        float minute = now.get(Calendar.MINUTE);
-        float hour = now.get(Calendar.HOUR) + minute / 60f;
-        float minuteAngle = (float) (Math.PI * 2.0 * minute / 60.0 - Math.PI / 2.0);
+        float hour = (currentHourOfDay % 12) + currentMinute / 60f;
+        float minuteAngle = (float) (Math.PI * 2.0 * currentMinute / 60.0 - Math.PI / 2.0);
         float hourAngle = (float) (Math.PI * 2.0 * hour / 12.0 - Math.PI / 2.0);
 
         paint.setStrokeCap(Paint.Cap.ROUND);
@@ -323,32 +334,27 @@ public final class ClockView extends View {
     private void drawSplit(Canvas canvas, Palette palette) {
         float width = getWidth();
         float height = getHeight();
-        String[] parts = timeText.split(":");
-        String hours = parts.length > 0 ? parts[0] : timeText;
-        String minutes = parts.length > 1 ? parts[1].replaceAll("[^0-9].*", "") : "";
         float centerY = height * 0.49f;
         float size = Math.min(width * 0.22f, height * 0.20f);
 
-        RectF left = new RectF(width * 0.08f, centerY - size * 0.72f,
+        leftPanelBounds.set(width * 0.08f, centerY - size * 0.72f,
                 width * 0.47f, centerY + size * 0.72f);
-        RectF right = new RectF(width * 0.53f, centerY - size * 0.72f,
+        rightPanelBounds.set(width * 0.53f, centerY - size * 0.72f,
                 width * 0.92f, centerY + size * 0.72f);
 
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(palette.surface);
-        canvas.drawRoundRect(left, size * 0.22f, size * 0.22f, paint);
-        canvas.drawRoundRect(right, size * 0.22f, size * 0.22f, paint);
+        canvas.drawRoundRect(leftPanelBounds, size * 0.22f, size * 0.22f, paint);
+        canvas.drawRoundRect(rightPanelBounds, size * 0.22f, size * 0.22f, paint);
 
         configureText(size * 0.78f, palette.foreground, Paint.Align.CENTER);
-        canvas.drawText(hours, left.centerX(), centerY + size * 0.27f, paint);
-        canvas.drawText(minutes, right.centerX(), centerY + size * 0.27f, paint);
+        canvas.drawText(hourText, leftPanelBounds.centerX(), centerY + size * 0.27f, paint);
+        canvas.drawText(minuteText, rightPanelBounds.centerX(), centerY + size * 0.27f, paint);
 
-        String period = ClockTextFormatter.formatPeriod(
-                Calendar.getInstance(), DateFormat.is24HourFormat(getContext()));
-        if (!period.isEmpty()) {
+        if (!periodText.isEmpty()) {
             float periodSize = Math.min(20f * getResources().getDisplayMetrics().scaledDensity,
                     size * 0.24f);
-            drawCenteredFittedText(canvas, period, width / 2f, height * 0.70f,
+            drawCenteredFittedText(canvas, periodText, width / 2f, height * 0.70f,
                     periodSize, width * 0.40f, palette.accent);
         }
         drawDate(canvas, palette, height * 0.80f);
@@ -377,7 +383,7 @@ public final class ClockView extends View {
     private void drawAccent(Canvas canvas, Palette palette, float cx, float cy, float width) {
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(palette.accent);
-        canvas.drawRoundRect(new RectF(cx - width / 2f, cy, cx + width / 2f, cy + 4f),
-                4f, 4f, paint);
+        accentBounds.set(cx - width / 2f, cy, cx + width / 2f, cy + 4f);
+        canvas.drawRoundRect(accentBounds, 4f, 4f, paint);
     }
 }

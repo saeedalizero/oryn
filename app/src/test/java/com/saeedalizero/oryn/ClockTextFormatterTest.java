@@ -42,6 +42,24 @@ public class ClockTextFormatterTest {
     }
 
     @Test
+    public void twelveHourHourPartShowsTwelveAtMidnightAndNoon() {
+        assertEquals("12", ClockTextFormatter.formatHour(timeAt(0, 0), false));
+        assertEquals("12", ClockTextFormatter.formatHour(timeAt(12, 0), false));
+    }
+
+    @Test
+    public void hourPartUsesTwoDigitsInTwentyFourHourMode() {
+        assertEquals("00", ClockTextFormatter.formatHour(timeAt(0, 0), true));
+        assertEquals("23", ClockTextFormatter.formatHour(timeAt(23, 0), true));
+    }
+
+    @Test
+    public void minutePartIsAlwaysZeroPadded() {
+        assertEquals("05", ClockTextFormatter.formatMinute(timeAt(13, 5)));
+        assertEquals("59", ClockTextFormatter.formatMinute(timeAt(23, 59)));
+    }
+
+    @Test
     public void periodIsAmBeforeNoon() {
         assertEquals("AM", ClockTextFormatter.formatPeriod(timeAt(11, 59), false));
     }
