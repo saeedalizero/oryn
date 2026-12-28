@@ -1,11 +1,11 @@
 # ORYN Development Roadmap
 
-This roadmap describes the progression from the published 0.7.0 release through the 1.0.0 stable release.
+This roadmap describes the progression from the published 0.8.0 release through the 1.0.0 stable release.
 
 ## Release principles
 
 - Keep **Android 4.0.4 (API 15)+** support as a core requirement throughout the 0.x releases.
-- Keep ORYN lightweight, offline-first, permission-free, and focused on the clock experience.
+- Keep the clock lightweight and offline-first; the optional GitHub update check is the only feature that needs internet access.
 - Ship incremental versions in order: 0.8.0 and 0.9.0 before 1.0.0.
 - Do not use version 1.0.0 before the explicit stable-release milestone.
 - Every release candidate must pass Android CI and include a signed APK built with the project's established signing key.
@@ -49,23 +49,28 @@ This roadmap describes the progression from the published 0.7.0 release through 
 - Preserve guarded full-screen behavior, swipe navigation, and screen-awake lifecycle handling.
 
 ### 0.8.0 — Release-candidate preparation
-**Status: In progress**
+**Status: Complete — published with signed APK**
 
 - Run a shared release-readiness script from both normal Android CI and the signed-release workflow.
-- Validate minimum SDK 15, fixed application ID, semantic version metadata, positive version code, v1/v2 APK signing, launcher activity, and a permission-free manifest before release.
+- Validate minimum SDK 15, fixed application ID, semantic version metadata, positive version code, v1/v2 APK signing, launcher activity, and release manifest requirements.
 - Maintain a repeatable legacy-device QA checklist for clean install, in-place signed update, full-screen behavior, layouts, palettes, gestures, time/date, locale, lifecycle, and screen-awake behavior.
 - Apply a shared lifecycle policy so the minute ticker is scheduled only while the clock view is attached and its window is visible.
-- Review app startup, redraw frequency, memory allocations, idle behavior, and accessibility descriptions.
-- Verify all clock layouts, palettes, date formats, text scaling, contrast, and swipe navigation.
-- Audit manifest entries, permissions, build configuration, and release signing.
+- Review accessibility, idle behavior, startup, lifecycle, and release packaging.
 
-### 0.9.0 — Feature freeze and final compatibility
-**Status: Planned**
+### 0.9.0 — Optional updates and final compatibility
+**Status: In progress**
 
-- Freeze the feature set; accept only fixes, compatibility improvements, and release blockers.
+- Check GitHub's latest stable release in the background, at most once per 24 hours after a successful check.
+- Show a non-blocking dialog only when a newer version is available, with **Update** and **Skip this version** actions.
+- Remember a skipped version and ask again only when a still newer release is published.
+- Never force an update, close the clock, or prevent use when offline, when the check fails, or when the user dismisses the dialog.
+- Open the GitHub release page only after the user selects **Update**; never download or install an APK automatically.
+- Use HTTPS and validate the release version and GitHub release-page URL before showing the prompt.
+- Preserve API 15 clock support. The optional secure checker may be unavailable on Android 4.0.4 because its platform TLS stack does not support TLS 1.2; API 16–19 explicitly enable TLS 1.2 when supported.
+- Freeze the remaining feature set; accept only fixes, compatibility improvements, and release blockers.
 - Complete the final API 15+ regression checklist.
 - Verify upgrade installation over the previous signed release using the same application ID and signing key.
-- Validate clean install, update install, offline behavior, and operation after device time/time-zone changes.
+- Validate clean install, update install, offline behavior, the optional update prompt, and operation after device time/time-zone changes.
 - Produce a release-candidate build and resolve all high-priority defects before 1.0.0.
 
 ### 1.0.0 — Stable release
