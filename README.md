@@ -1,0 +1,67 @@
+# ORYN Clock
+
+A minimal, full-screen clock for older Android devices. ORYN shows only the current time and date. Swipe left or right to cycle through clock layouts and color themes.
+
+<p align="center">
+  <strong>ORYN</strong><br/>
+  <em>Time, beautifully still.</em>
+</p>
+
+[![Android CI](https://github.com/saeedalizero/oryn/actions/workflows/android-ci.yml/badge.svg)](https://github.com/saeedalizero/oryn/actions/workflows/android-ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Minimum SDK](https://img.shields.io/badge/Android-4.0.4%20(API%2015)-brightgreen.svg)](#compatibility)
+
+## What it does
+
+- Displays the current time and date in a distraction-free, full-screen view.
+- Swipe left or right to change the clock design and theme.
+- Keeps the display awake while ORYN is open.
+- Works offline and requests no permissions.
+- Uses a custom, Material 3 Expressive-inspired visual treatment without depending on modern Material libraries that do not support Android 4.0.4.
+
+There are no alarms, widgets, accounts, analytics, weather, or other extra features.
+
+## Compatibility
+
+- Minimum Android version: **Android 4.0.4 (API 15)**.
+- Native Android Java implementation; no AndroidX or Material runtime dependency.
+- Modern build tooling is used to compile an APK that can still run on the minimum supported Android version.
+
+The Material 3 Expressive appearance is recreated with custom Canvas drawing. It is not the official Material 3 library, because that library targets newer Android versions.
+
+## Build
+
+Open this repository in a recent Android Studio installation and sync the Gradle project. The CI workflow also builds debug and release APKs on pushes and pull requests.
+
+For a command-line build with Gradle 9.6.0 and JDK 17:
+
+```bash
+gradle assembleDebug
+```
+
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Releases
+
+The project begins at **0.1.0**. Development releases will progress through the 0.x series. Version **1.0.0** is reserved for the first stable release after the 0.9 milestone.
+
+## Roadmap
+
+- [x] 0.1.0 — first full-screen clock, date, swipe navigation, and theme/layout cycling
+- [ ] 0.2.0 — accessibility and small-screen refinements
+- [ ] 0.3.0 — layout and rendering polish
+- [ ] 0.4.0 — device compatibility fixes
+- [ ] 0.5.0 — performance and lifecycle review
+- [ ] 0.6.0 — visual consistency pass
+- [ ] 0.7.0 — regression testing on legacy Android
+- [ ] 0.8.0 — release-candidate preparation
+- [ ] 0.9.0 — feature freeze and final compatibility testing
+- [ ] 1.0.0 — stable release
+
+## Contributing
+
+Bug reports and tested fixes are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## License
+
+ORYN is released under the [MIT License](LICENSE).
