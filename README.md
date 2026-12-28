@@ -46,9 +46,9 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Releases
 
-The latest published release is **0.9.0**. Version **1.0.0** is in development; its signed stable release will follow the final compatibility and HTML integration checks.
+The latest published release is **1.0.0**. ORYN 1.0.0 is the first stable release, with the 100-face catalog and bundled HTML clock experience.
 
-**Published releases with signed APKs:** [v0.1.0](https://github.com/saeedalizero/oryn/releases/tag/v0.1.0), [v0.2.0](https://github.com/saeedalizero/oryn/releases/tag/v0.2.0), [v0.3.0](https://github.com/saeedalizero/oryn/releases/tag/v0.3.0), [v0.4.0](https://github.com/saeedalizero/oryn/releases/tag/v0.4.0), [v0.5.0](https://github.com/saeedalizero/oryn/releases/tag/v0.5.0), [v0.6.0](https://github.com/saeedalizero/oryn/releases/tag/v0.6.0), [v0.7.0](https://github.com/saeedalizero/oryn/releases/tag/v0.7.0), [v0.8.0](https://github.com/saeedalizero/oryn/releases/tag/v0.8.0), and [v0.9.0](https://github.com/saeedalizero/oryn/releases/tag/v0.9.0).
+**Published releases with signed APKs:** [v0.1.0](https://github.com/saeedalizero/oryn/releases/tag/v0.1.0), [v0.2.0](https://github.com/saeedalizero/oryn/releases/tag/v0.2.0), [v0.3.0](https://github.com/saeedalizero/oryn/releases/tag/v0.3.0), [v0.4.0](https://github.com/saeedalizero/oryn/releases/tag/v0.4.0), [v0.5.0](https://github.com/saeedalizero/oryn/releases/tag/v0.5.0), [v0.6.0](https://github.com/saeedalizero/oryn/releases/tag/v0.6.0), [v0.7.0](https://github.com/saeedalizero/oryn/releases/tag/v0.7.0), [v0.8.0](https://github.com/saeedalizero/oryn/releases/tag/v0.8.0), and [v0.9.0](https://github.com/saeedalizero/oryn/releases/tag/v0.9.0), and [v1.0.0](https://github.com/saeedalizero/oryn/releases/tag/v1.0.0).
 
 The **Publish GitHub Release** workflow runs automatically after pushes to `main`. It reads the version from `app/build.gradle`, builds the APK with the configured signing key, and publishes a GitHub Release. A repeated push for an already-published version is skipped. To publish manually from a selected source ref, use **Actions → Publish GitHub Release → Run workflow**.
 
@@ -73,7 +73,7 @@ See the detailed [ORYN Development Roadmap](ROADMAP.md) for milestone scope, sta
 - [x] 0.7.0 — legacy Android regression coverage for time formats, date/time-zone boundaries, and minute scheduling
 - [x] 0.8.0 — release-candidate readiness, compatibility QA and signing checks
 - [x] 0.9.0 — optional non-forced update prompt, semantic version checks and final compatibility safeguards
-- [ ] **1.0.0 — stable release with 100+ watch faces and the HTML clock experience**
+- [x] **1.0.0 — stable release with 100+ watch faces and the HTML clock experience**
 
 ## Contributing
 
