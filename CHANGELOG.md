@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.5.0 — in development
+## 0.6.0 — in development
+
+- Apply one shared responsive text-sizing policy across the clock layouts.
+- Fit stacked hour/minute labels inside the available content width on compact screens.
+- Fit split-layout hour/minute labels within their individual surface panels instead of allowing text to run into panel edges.
+- Add unit tests for proportional text fitting, minimum readable size, and invalid layout measurements.
+- Preserve the existing four clock layouts, four palettes, Android 4.0.4 (API 15)+ minimum, and Java 8 compatibility.
+
+## 0.5.0 — published
 
 - Stop forcing the custom clock view into software rendering; allow Android to use its normal hardware-accelerated Canvas path where available.
 - Cache the clock typeface instead of recreating it for each text draw.
@@ -9,7 +17,7 @@
 - Reuse panel and accent rectangles rather than allocating new drawing bounds on each frame.
 - Add unit tests for the extracted hour and minute formatting helpers.
 
-## 0.4.0
+## 0.4.0 — published
 
 - Use display-density-aware swipe distance and the platform's minimum fling velocity so navigation behaves consistently on low- and high-density devices.
 - Refresh the clock immediately when the activity resumes.
