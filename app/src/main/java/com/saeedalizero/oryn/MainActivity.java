@@ -32,9 +32,7 @@ import javax.net.ssl.SSLSocketFactory;
 
 public final class MainActivity extends Activity {
     private static final String UPDATE_PREFERENCES = "oryn_update_preferences";
-    private static final String KEY_LAST_SUCCESSFUL_CHECK = "last_successful_check";
     private static final String KEY_SKIPPED_VERSION = "skipped_version";
-    private static final long UPDATE_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L;
     private static final String LATEST_RELEASE_API =
             "https://api.github.com/repos/saeedalizero/oryn/releases/latest";
     private static final String RELEASE_PAGE_PREFIX =
@@ -74,11 +72,6 @@ public final class MainActivity extends Activity {
     private void checkForUpdates() {
         final SharedPreferences preferences =
                 getSharedPreferences(UPDATE_PREFERENCES, MODE_PRIVATE);
-        long lastCheck = preferences.getLong(KEY_LAST_SUCCESSFUL_CHECK, 0L);
-        if (System.currentTimeMillis() - lastCheck < UPDATE_CHECK_INTERVAL_MS) {
-            return;
-        }
-
         updateCheckTask = new AsyncTask<Void, Void, UpdateInfo>() {
             @Override
             protected UpdateInfo doInBackground(Void... ignored) {
@@ -91,10 +84,6 @@ public final class MainActivity extends Activity {
                 if (update == null || isFinishing()) {
                     return;
                 }
-
-                preferences.edit()
-                        .putLong(KEY_LAST_SUCCESSFUL_CHECK, System.currentTimeMillis())
-                        .apply();
 
                 String installedVersion = getInstalledVersion();
                 String skippedVersion = preferences.getString(KEY_SKIPPED_VERSION, "");
