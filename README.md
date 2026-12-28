@@ -45,6 +45,8 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 The project begins at **0.1.0**. Development releases will progress through the 0.x series. Version **1.0.0** is reserved for the first stable release after the 0.9 milestone.
 
+To publish an installable release, configure the private signing secrets described in [Android release signing](docs/ANDROID_SIGNING.md), then run **Actions → Publish GitHub Release → Run workflow** with the desired version tag. The release workflow refuses to publish without the signing secrets.
+
 ## Roadmap
 
 - [x] 0.1.0 — first full-screen clock, date, swipe navigation, and theme/layout cycling
