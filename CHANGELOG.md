@@ -1,11 +1,12 @@
 # Changelog
 
-## 1.0.0 — in development
+## 1.0.0 — published
 
 - Add the first 100-face catalog foundation, combining four clock layout families with 25 curated color palettes.
 - Add stable face names and accessibility descriptions for every catalog entry.
 - Add unit tests covering catalog size, unique face names, all layout/palette combinations, and palette uniqueness.
-- Preserve Android 4.0.4 (API 15)+ support; HTML clock integration and final device validation remain in progress.
+- Integrate the supplied HTML clock experience as a bundled offline Android asset while preserving Android 4.0.4 (API 15)+ support.
+- Publish the signed v1.0.0 APK; the GitHub Release and uploaded `app-release.apk` were verified on 28 December 2026.
 
 ## 0.9.0 — published
 
