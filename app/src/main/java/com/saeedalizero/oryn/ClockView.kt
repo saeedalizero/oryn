@@ -361,6 +361,10 @@ class ClockView(context: Context) : View(context) {
     }
 
     private fun drawFace(canvas: Canvas, index: Int, showOverlay: Boolean = true) {
+        val previousCanvas = currentCanvas
+        val previousShapeCanvas = canvasForShape
+        currentCanvas = canvas
+        canvasForShape = canvas
         val density = resources.displayMetrics.density.coerceAtLeast(1f)
         val w = width / density
         val h = height / density
@@ -609,6 +613,8 @@ class ClockView(context: Context) : View(context) {
             drawThemeButton(canvas, w)
             if (System.currentTimeMillis() < toastUntil) drawToast(canvas, w, h, index)
         }
+        currentCanvas = previousCanvas
+        canvasForShape = previousShapeCanvas
     }
 
     private fun drawDigit(slotIndex: Int, style: String, x: Float, y: Float,
@@ -631,14 +637,10 @@ class ClockView(context: Context) : View(context) {
         val alpha = min(1.0, u * 9.0).toFloat()
         val sx = ((.6 + .4 * e) * (1.0 - squash)).toFloat()
         val sy = ((.6 + .4 * e) * (1.0 + squash)).toFloat()
-        val save = CanvasSave(canvas = null)
-        // The save/restore pair is kept explicit below; each glyph is transformed around its center.
-        // (CanvasSave is a no-op marker so this method remains allocation-light.)
+        // The digit is transformed around its center to reproduce the reference spring.
         drawAnimatedShape(style, slot.current, x, y + size * .42f * (1f - e.toFloat()),
             size, color, alpha, sx, sy)
     }
-
-    private data class CanvasSave(val canvas: Canvas?)
 
     private fun drawAnimatedShape(style: String, character: Char, x: Float, y: Float,
                                   size: Float, color: Int, alpha: Float, sx: Float, sy: Float) {
