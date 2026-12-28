@@ -65,7 +65,7 @@ Install each signed release over the existing ORYN app. **Uninstalling is not re
 - [ ] 0.7.0 — regression testing on legacy Android
 - [ ] 0.8.0 — release-candidate preparation
 - [ ] 0.9.0 — feature freeze and final compatibility testing
-- [ ] **1.0.0 — stable release with 100+ watch faces**, delivered only after 0.9.0; this final milestone will implement the supplied `clock-screensaver.html` as a native Kotlin Android app, preserving its clock designs, typography, colors, layouts, animations, swipe navigation, and theme controls.
+- [ ] **1.0.0 — stable release with 100+ watch faces**
 
 ## Contributing
 
