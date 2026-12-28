@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — in development
+
+- Use display-density-aware swipe distance and the platform's minimum fling velocity so navigation behaves consistently on low- and high-density devices.
+- Refresh the clock immediately when the activity resumes.
+- Stop the minute refresh callback while the clock window is hidden, and safely restart it when the window becomes visible.
+- Add focused unit tests for horizontal swipe acceptance and rejection thresholds.
+- Keep Android 4.0.4 (API 15) compatibility by relying on platform APIs available on the minimum SDK.
+
 ## 0.3.0
 
 - Refresh the clock at the next minute boundary instead of waking and redrawing every second.
@@ -20,3 +28,4 @@
 - First full-screen time and date display.
 - Four clock designs and four swipe-cycling palettes.
 - Offline operation with no runtime permissions.
+

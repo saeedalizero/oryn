@@ -11,6 +11,7 @@ import android.graphics.Typeface;
 import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.os.Handler;
 import android.text.format.DateFormat;
 
@@ -32,6 +33,9 @@ public final class ClockView extends View {
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
+            if (!attached || getWindowVisibility() != View.VISIBLE) {
+                return;
+            }
             updateTime();
             invalidate();
             scheduleNextMinute();
@@ -39,6 +43,9 @@ public final class ClockView extends View {
     };
 
     private boolean timeChangeReceiverRegistered;
+    private boolean attached;
+    private final float minimumSwipeDistance;
+    private final int minimumFlingVelocity;
 
     private final BroadcastReceiver timeChangeReceiver = new BroadcastReceiver() {
         @Override
@@ -77,6 +84,12 @@ public final class ClockView extends View {
         setFocusable(true);
         setLayerType(View.LAYER_TYPE_SOFTWARE, null);
 
+        ViewConfiguration configuration = ViewConfiguration.get(context);
+        float density = context.getResources().getDisplayMetrics().density;
+        minimumSwipeDistance = Math.max(
+                configuration.getScaledTouchSlop() * 4f, 48f * density);
+        minimumFlingVelocity = configuration.getScaledMinimumFlingVelocity();
+
         gestures = new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {
             @Override
             public boolean onDown(MotionEvent event) {
@@ -93,9 +106,9 @@ public final class ClockView extends View {
                 float distanceX = second.getX() - first.getX();
                 float distanceY = second.getY() - first.getY();
 
-                if (Math.abs(distanceX) > Math.abs(distanceY)
-                        && Math.abs(distanceX) > 64f
-                        && Math.abs(velocityX) > 80f) {
+                if (ClockGestureHelper.isHorizontalFling(
+                        distanceX, distanceY, velocityX,
+                        minimumSwipeDistance, minimumFlingVelocity)) {
                     if (distanceX < 0f) {
                         showNext();
                     } else {
@@ -131,6 +144,7 @@ public final class ClockView extends View {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        attached = true;
 
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_TIME_CHANGED);
@@ -141,12 +155,12 @@ public final class ClockView extends View {
             timeChangeReceiverRegistered = true;
         }
 
-        updateTime();
-        scheduleNextMinute();
+        refreshTimeAndSchedule();
     }
 
     @Override
     protected void onDetachedFromWindow() {
+        attached = false;
         handler.removeCallbacks(ticker);
         if (timeChangeReceiverRegistered) {
             getContext().unregisterReceiver(timeChangeReceiver);
@@ -155,8 +169,31 @@ public final class ClockView extends View {
         super.onDetachedFromWindow();
     }
 
+    /**
+     * Refresh immediately after the activity returns to the foreground.
+     * Public so MainActivity can resynchronise after the user changes the app's visibility.
+     */
+    public void refreshTimeAndSchedule() {
+        updateTime();
+        invalidate();
+        scheduleNextMinute();
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (visibility == View.VISIBLE && attached) {
+            refreshTimeAndSchedule();
+        } else {
+            handler.removeCallbacks(ticker);
+        }
+    }
+
     private void scheduleNextMinute() {
         handler.removeCallbacks(ticker);
+        if (!attached || getWindowVisibility() != View.VISIBLE) {
+            return;
+        }
         long delay = ClockTextFormatter.millisUntilNextMinute(System.currentTimeMillis());
         handler.postDelayed(ticker, delay);
     }

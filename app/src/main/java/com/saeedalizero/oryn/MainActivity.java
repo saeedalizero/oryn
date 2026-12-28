@@ -57,5 +57,8 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         hideSystemUi();
+        if (clockView != null) {
+            clockView.refreshTimeAndSchedule();
+        }
     }
 }
