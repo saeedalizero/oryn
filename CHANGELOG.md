@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Refresh the clock at the next minute boundary instead of waking and redrawing every second.
+- Immediately refresh the visible time and date when the device time, date, or time zone changes.
+- Add regression tests for minute-boundary scheduling.
+
+
 ## 0.2.0
 
 - Show the AM/PM marker in the split clock design when 12-hour time is enabled.
