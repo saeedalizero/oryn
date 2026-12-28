@@ -1,12 +1,12 @@
 # ORYN Development Roadmap
 
-This roadmap describes the progression from the published 0.5.0 release through the 1.0.0 stable release.
+This roadmap describes the progression from the published 0.6.0 release through the 1.0.0 stable release.
 
 ## Release principles
 
 - Keep **Android 4.0.4 (API 15)+** support as a core requirement throughout the 0.x releases.
 - Keep ORYN lightweight, offline-first, permission-free, and focused on the clock experience.
-- Ship incremental versions in order: 0.6.0, 0.7.0, 0.8.0, and 0.9.0.
+- Ship incremental versions in order: 0.7.0, 0.8.0, and 0.9.0 before 1.0.0.
 - Do not use version 1.0.0 before the explicit stable-release milestone.
 - Every release candidate must pass Android CI and include a signed APK built with the project's established signing key.
 - Features must be tested against the minimum supported Android API; newer visual effects must degrade gracefully on older devices.
@@ -31,16 +31,16 @@ This roadmap describes the progression from the published 0.5.0 release through 
 - Add focused formatter tests and preserve existing clock layouts and palettes.
 
 ### 0.6.0 — Visual consistency and interaction polish
-**Status: In progress**
+**Status: Complete — published with signed APK**
 
-- Review typography scale, spacing, alignment, and visual balance across all four clock layouts.
-- Make palette contrast and date-label readability consistent on small and large screens.
-- Review swipe feedback and transitions without making navigation feel slower on legacy devices.
-- Check portrait, landscape, and unusual aspect ratios; avoid clipping and overlapping text.
-- Add screenshot/manual QA notes for each layout and palette combination.
+- Apply one shared responsive text-sizing policy across clock layouts.
+- Fit stacked hour/minute labels inside the available content width on compact screens.
+- Fit split-layout hour/minute labels within their individual surface panels.
+- Add unit tests for proportional scaling, minimum readable size, and invalid layout measurements.
+- Preserve the existing four clock layouts and four palettes, API 15+ and Java 8 compatibility.
 
 ### 0.7.0 — Legacy Android compatibility and regression testing
-**Status: Planned**
+**Status: In progress**
 
 - Run focused compatibility checks for Android 4.0.4 (API 15) and representative intermediate Android versions.
 - Verify full-screen behavior, navigation-bar handling, touch gestures, screen-awake behavior, and lifecycle recovery.
