@@ -39,6 +39,7 @@ public final class MainActivity extends Activity {
             "https://github.com/saeedalizero/oryn/releases/";
 
     private WebView clockWebView;
+    private boolean settingsVisible;
     private AsyncTask<Void, Void, UpdateInfo> updateCheckTask;
 
     @Override
@@ -64,6 +65,10 @@ public final class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (url == null || url.startsWith("file:") || "about:blank".equals(url)) {
                     return false;
+                }
+                if (url.startsWith("oryn-settings:")) {
+                    settingsVisible = url.endsWith("open");
+                    return true;
                 }
                 if (url.startsWith("oryn-share:")) {
                     try {
@@ -202,7 +207,14 @@ public final class MainActivity extends Activity {
             return;
         }
 
-        int dialogTheme = Build.VERSION.SDK_INT >= 21 ? R.style.UpdateDialogTheme : 0;
+        int dialogTheme = 0;
+        if (Build.VERSION.SDK_INT >= 21) {
+            boolean darkMode = (getResources().getConfiguration().uiMode
+                    & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            dialogTheme = darkMode
+                    ? R.style.UpdateDialogThemeDark
+                    : R.style.UpdateDialogThemeLight;
+        }
         AlertDialog.Builder builder = dialogTheme != 0
                 ? new AlertDialog.Builder(this, dialogTheme)
                 : new AlertDialog.Builder(this);
@@ -259,6 +271,20 @@ public final class MainActivity extends Activity {
             flags |= View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
         }
         clockWebView.setSystemUiVisibility(flags);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (settingsVisible && clockWebView != null) {
+            // Keep the clock on screen; close settings when Android's Back action is used.
+            if (Build.VERSION.SDK_INT >= 19) {
+                clockWebView.evaluateJavascript("closeSettingsFromAndroid()", null);
+            } else {
+                clockWebView.loadUrl("javascript:closeSettingsFromAndroid()");
+            }
+            return;
+        }
+        super.onBackPressed();
     }
 
     @Override

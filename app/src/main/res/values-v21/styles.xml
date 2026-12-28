@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="UpdateDialogTheme" parent="@android:style/Theme.Material.Dialog.Alert">
+    <!-- Public Android framework themes; choose the variant matching the system night mode. -->
+    <style name="UpdateDialogThemeDark" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#6750A4</item>
+        <item name="android:windowMinWidthMajor">87%</item>
+        <item name="android:windowMinWidthMinor">87%</item>
+    </style>
+    <style name="UpdateDialogThemeLight" parent="@android:style/Theme.Material.Light.Dialog.Alert">
         <item name="android:colorAccent">#6750A4</item>
         <item name="android:windowMinWidthMajor">87%</item>
         <item name="android:windowMinWidthMinor">87%</item>

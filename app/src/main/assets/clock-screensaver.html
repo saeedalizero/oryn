@@ -56,7 +56,7 @@ button:active{-webkit-transform:scale(.975);transform:scale(.975)}
 </style></head>
 <body><canvas id="c"></canvas>
 <div id="set">
-  <div class="topbar"><button id="x" class="back" aria-label="Back">&#8592;</button><span>ORYN settings</span></div>
+  <div class="topbar"><span>ORYN settings</span></div>
 
   <section class="settings-section">
     <h1 class="group-title">Appearance</h1>
@@ -347,9 +347,16 @@ function paint(){
  $('sc').onclick=function(){if(!CAN)return;sys=sys?0:1;save('sys',sys);paint()};
  render();
 }
-function openSet(){$('set').className='open';paint()}
+function openSet(){
+ $('set').className='open';paint();
+ try{window.location.href='oryn-settings:open'}catch(e){}
+}
+function closeSettingsFromAndroid(){
+ if($('set').className!=='open')return;
+ $('set').className='';render();
+ try{window.location.href='oryn-settings:closed'}catch(e){}
+}
 function msg(t){$('um').innerHTML=t}
-$('x').onclick=function(){$('set').className='';render()};
 $('up').onclick=function(){msg('Checking...');var r=new XMLHttpRequest(),fail='Could not check. <a href="'+REPO+'/releases">Open releases</a>';
  r.onreadystatechange=function(){if(r.readyState!=4)return;if(r.status==404)return msg('No releases published yet.');if(r.status!=200)return msg(fail);
   var v=String(JSON.parse(r.responseText).tag_name).replace(/^v/i,''),a=v.split('.'),b=VER.split('.'),n=0;for(var i=0;i<3&&!n;i++)n=(parseInt(a[i],10)||0)-(parseInt(b[i],10)||0);

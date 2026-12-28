@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="UpdateDialogTheme" parent="@android:style/Theme.Material.DayNight.Dialog.Alert">
-        <item name="android:colorAccent">?android:attr/colorAccent</item>
-        <item name="android:windowMinWidthMajor">87%</item>
-        <item name="android:windowMinWidthMinor">87%</item>
-    </style>
-</resources>

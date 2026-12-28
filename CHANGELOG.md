@@ -2,10 +2,11 @@
 
 ## 2.0.1
 
-- Replace legacy Holo update prompts with platform-native Material dialogs on Android 5.0+, including Android 12+ DayNight styling; retain a compatible legacy dialog on Android 4.0.4.
+- Replace legacy Holo update prompts with platform-native Material dialogs on Android 5.0+, selecting light or dark framework styling from the system night mode; retain a compatible legacy dialog on Android 4.0.4.
 - Add distinct System, Light, Dark, and true AMOLED appearance modes with dedicated Material-style icons.
 - Rework landscape clock sizing and date placement to prevent date/time overlap and improve legibility.
 - Remove repeated typography-only watch-face variants, keeping 56 distinct clock designs instead of near-duplicate permutations.
+- Remove the in-app top-left Back button; Android system Back now closes Settings and returns to the clock.
 
 ## 2.0.0
 
