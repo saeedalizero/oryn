@@ -42,6 +42,22 @@ public class ClockTextFormatterTest {
     }
 
     @Test
+    public void periodIsAmBeforeNoon() {
+        assertEquals("AM", ClockTextFormatter.formatPeriod(timeAt(11, 59), false));
+    }
+
+    @Test
+    public void periodIsPmAtNoonAndAfter() {
+        assertEquals("PM", ClockTextFormatter.formatPeriod(timeAt(12, 0), false));
+        assertEquals("PM", ClockTextFormatter.formatPeriod(timeAt(23, 59), false));
+    }
+
+    @Test
+    public void periodIsEmptyInTwentyFourHourMode() {
+        assertEquals("", ClockTextFormatter.formatPeriod(timeAt(18, 0), true));
+    }
+
+    @Test
     public void dateFormatUsesTheProvidedLocaleAndCalendarTimeZone() {
         assertEquals("Thursday, 1 January 2026",
                 ClockTextFormatter.formatDate(timeAt(0, 0), Locale.US));
