@@ -281,8 +281,9 @@ class ClockView(context: Context) : View(context) {
 
     private fun finishSwipe() {
         handler.removeCallbacks(swipeFrame)
-        if (swipeDirection != 0) {
-            page = (page - swipeDirection + PAGE_COUNT) % PAGE_COUNT
+        val completedDirection = swipeDirection
+        if (completedDirection != 0) {
+            page = (page - completedDirection + PAGE_COUNT) % PAGE_COUNT
             prefs.edit().putInt("page", page).apply()
         }
         swipeDragging = false
@@ -291,7 +292,7 @@ class ClockView(context: Context) : View(context) {
         swipeDirection = 0
         clearTransitionBitmaps()
         if (page != prefs.getInt("page", page)) prefs.edit().putInt("page", page).apply()
-        if (swipeDirection != 0) showToast()
+        if (completedDirection != 0) showToast()
         updateClock()
         invalidate()
     }
