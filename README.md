@@ -60,21 +60,6 @@ Install each signed release over the existing ORYN app. **Uninstalling is not re
 
 The in-app update prompt only opens the GitHub release page when **Update** is selected. You can dismiss it or choose **Skip this version**; there is no forced update and no automatic installation.
 
-## Roadmap
-
-See the detailed [ORYN Development Roadmap](ROADMAP.md) for milestone scope, status, release criteria, and the plan through 1.0.0. Use the [legacy Android QA checklist](docs/LEGACY_ANDROID_QA.md) for pre-release device validation.
-
-- [x] 0.1.0 — first full-screen clock, date, swipe navigation, and theme/layout cycling
-- [x] 0.2.0 — small-screen text fitting and correct AM/PM display in split layout
-- [x] 0.3.0 — minute-aligned refresh and time/date/time-zone resynchronization
-- [x] 0.4.0 — density-aware gesture handling and foreground/background lifecycle fixes
-- [x] 0.5.0 — rendering efficiency, cached clock draw state, and lower drawing overhead
-- [x] 0.6.0 — responsive typography and clock-label fitting across layouts
-- [x] 0.7.0 — legacy Android regression coverage for time formats, date/time-zone boundaries, and minute scheduling
-- [x] 0.8.0 — release-candidate readiness, compatibility QA and signing checks
-- [x] 0.9.0 — optional non-forced update prompt, semantic version checks and final compatibility safeguards
-- [x] **1.0.0 — stable release with 100+ watch faces and the HTML clock experience**
-
 ## Contributing
 
 Bug reports and tested fixes are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
