@@ -1,12 +1,12 @@
 # ORYN Development Roadmap
 
-This roadmap describes the progression from the published 0.9.0 release to the 1.0.0 stable release.
+This roadmap records the progression through the published 1.0.0 stable release.
 
 ## Release principles
 
 - Keep **Android 4.0.4 (API 15)+** support as a core requirement.
 - Keep the clock lightweight and offline-first; the optional GitHub update check is the only feature that needs internet access.
-- Version 1.0.0 is the next milestone and must not be marked complete until its stable-release criteria are met.
+- Version 1.0.0 is published; future work must use a new, sequentially planned version.
 - Every release candidate must pass Android CI and include a signed APK built with the project's established signing key.
 - Features must be tested against the minimum supported Android API; newer visual effects must degrade gracefully on older devices.
 
@@ -72,12 +72,12 @@ This roadmap describes the progression from the published 0.9.0 release to the 1
 - Publish the signed 0.9.0 APK. The milestone was marked complete only after verifying the GitHub Release asset.
 
 ### 1.0.0 — Stable release
-**Status: In progress**
+**Status: Complete — published with signed APK**
 
-- First stable ORYN release after the 0.9.0 feature-freeze milestone.
+- First stable ORYN release after the 0.9.0 feature-freeze milestone; published on 28 December 2026.
 - Deliver 100+ built-in watch faces. The first implementation adds 100 unique layout/palette combinations: four layout families and 25 curated palettes.\n- Verify every face is reachable by swipe, has a unique accessible name, and renders without clipping on compact and wide screens.
 - Integrate the separately prepared HTML clock / screen-saver experience at this milestone, not in earlier 0.x releases. The original HTML source must be available in the repository or reattached before integration can be completed.
-- Publish final documentation, compatibility notes, and a signed stable APK.
+- Publish final documentation, compatibility notes, and the signed stable APK. Verified GitHub Release `v1.0.0` includes the uploaded `app-release.apk`.
 - Confirm the stable release is installable on Android 4.0.4+ and upgrade-compatible with the preceding signed release.
 
 ## Definition of done for each version
