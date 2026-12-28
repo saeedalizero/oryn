@@ -1,0 +1,42 @@
+package com.saeedalizero.oryn;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+import java.util.TimeZone;
+
+/** Pure formatting helpers for the clock's time and date labels. */
+public final class ClockTextFormatter {
+    private ClockTextFormatter() {
+        // Utility class.
+    }
+
+    public static String formatTime(Calendar time, boolean use24Hour) {
+        int hour = time.get(Calendar.HOUR_OF_DAY);
+        int minute = time.get(Calendar.MINUTE);
+
+        if (use24Hour) {
+            return twoDigits(hour) + ":" + twoDigits(minute);
+        }
+
+        int displayHour = hour % 12;
+        if (displayHour == 0) {
+            displayHour = 12;
+        }
+        return twoDigits(displayHour) + ":" + twoDigits(minute)
+                + (hour < 12 ? " AM" : " PM");
+    }
+
+    public static String formatDate(Calendar date, Locale locale) {
+        Locale safeLocale = locale == null ? Locale.getDefault() : locale;
+        SimpleDateFormat formatter =
+                new SimpleDateFormat("EEEE, d MMMM yyyy", safeLocale);
+        TimeZone timeZone = date.getTimeZone();
+        formatter.setTimeZone(timeZone);
+        return formatter.format(date.getTime());
+    }
+
+    private static String twoDigits(int value) {
+        return value < 10 ? "0" + value : String.valueOf(value);
+    }
+}

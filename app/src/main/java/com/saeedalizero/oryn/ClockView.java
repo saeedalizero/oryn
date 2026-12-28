@@ -11,7 +11,6 @@ import android.view.View;
 import android.os.Handler;
 import android.text.format.DateFormat;
 
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 
@@ -23,9 +22,6 @@ public final class ClockView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Handler handler = new Handler();
     private final GestureDetector gestures;
-    private final SimpleDateFormat dateFormat =
-            new SimpleDateFormat("EEEE, d MMMM yyyy", Locale.getDefault());
-
     private int page = 0;
     private String timeText = "";
     private String dateText = "";
@@ -113,25 +109,8 @@ public final class ClockView extends View {
     private void updateTime() {
         Calendar now = Calendar.getInstance();
         boolean use24Hour = DateFormat.is24HourFormat(getContext());
-        int hour = now.get(Calendar.HOUR_OF_DAY);
-        int minute = now.get(Calendar.MINUTE);
-
-        if (use24Hour) {
-            timeText = twoDigits(hour) + ":" + twoDigits(minute);
-        } else {
-            int displayHour = hour % 12;
-            if (displayHour == 0) {
-                displayHour = 12;
-            }
-            timeText = twoDigits(displayHour) + ":" + twoDigits(minute)
-                    + (hour < 12 ? " AM" : " PM");
-        }
-
-        dateText = dateFormat.format(now.getTime());
-    }
-
-    private String twoDigits(int value) {
-        return value < 10 ? "0" + value : String.valueOf(value);
+        timeText = ClockTextFormatter.formatTime(now, use24Hour);
+        dateText = ClockTextFormatter.formatDate(now, Locale.getDefault());
     }
 
     @Override
