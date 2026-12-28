@@ -1,11 +1,17 @@
 # Changelog
 
-## 0.7.0 — in development
+## 0.8.0 — in development
 
-- Begin a dedicated legacy Android compatibility and regression-testing cycle.
-- Expand coverage for Android 4.0.4 (API 15)+ behavior, including immersive/full-screen recovery, swipe interaction, and screen-awake lifecycle.
+- Add a repeatable CI release-readiness check for API 15 minimum support, application identity, semantic version metadata, legacy v1 APK signing, and the permission-free manifest.
+- Add a documented legacy Android QA checklist for clean installs, signed updates, display, gestures, time/date handling, and lifecycle behavior.
+- Carry forward focused ticker lifecycle hardening and regression tests.
+- Review accessibility, idle behavior, startup, and release packaging ahead of the 0.9.0 feature freeze.
+
+## 0.7.0 — published
+
 - Add deterministic regression tests for 12-hour/24-hour boundaries, leap-day formatting, calendar time-zone date rollovers, and minute scheduling before/after epoch and at minute boundaries.
-- Keep API-specific behavior guarded and preserve the lightweight Java-only runtime.
+- Preserve Android 4.0.4 (API 15)+ compatibility and the lightweight Java-only runtime.
+- Keep the existing full-screen and gesture behavior covered by the Android CI build.
 
 ## 0.6.0 — published
 
