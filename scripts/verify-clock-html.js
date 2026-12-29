@@ -2,6 +2,11 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const html=fs.readFileSync(path.join(__dirname,"..","app","src","main","assets","clock-screensaver.html"),"utf8"),script=html.slice(html.indexOf("<script>")+8,html.lastIndexOf("</script>"));new vm.Script(script);
+const gradle=fs.readFileSync(path.join(__dirname,"..","app","build.gradle"),"utf8");
+const version=(gradle.match(/versionName\s+"([^"]+)"/)||[])[1];
+assert.ok(version,"Gradle versionName must exist");
+assert.ok(script.includes("var VER="+String.fromCharCode(39)+version+String.fromCharCode(39)),"HTML release version must match Gradle");
+assert.ok(html.includes("Current version "+version),"Visible updater version must match Gradle");
 const line=script.split("\n").find(x=>x.startsWith("var HUES=")),parts=line.slice(9).split(",PN=");
 assert.equal(Function("return "+parts[0])().length,28);assert.equal(Function("return "+parts[1].replace(/;$/,""))().length,28);
 assert.equal([...html.matchAll(/(?:^|[,{])\s*(\d+):\s*\['[^']+','[^']+','[^']+'\]/gm)].length,28);assert.equal(Number(script.match(/N=(\d+)/)[1]),56);
