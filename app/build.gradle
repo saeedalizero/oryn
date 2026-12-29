@@ -15,8 +15,8 @@ android {
         applicationId "com.saeedalizero.oryn"
         minSdk 15
         targetSdk 36
-        versionCode 15
-        versionName "2.0.3"
+        versionCode 16
+        versionName "3.0.0"
     }
 
     signingConfigs {
