@@ -1,15 +1,26 @@
 # ORYN Development Roadmap
 
-This roadmap records the progression through the published 1.0.0 stable release.
+This roadmap records ORYN's published release history through v2.0.3 and tracks the next major milestone, v3.0.0.
 
 ## Release principles
 
 - Keep **Android 4.0.4 (API 15)+** support as a core requirement.
 - Keep the clock lightweight and offline-first; the optional GitHub update check is the only feature that needs internet access.
-- Version 1.0.0 is published; future work must use a new, sequentially planned version.
+- Version 2.0.3 is the latest published release. v3.0.0 is the current release target and must remain incomplete until its signed APK is uploaded to a successful GitHub Release.
 - Every release candidate must pass Android CI and include a signed APK built with the project's established signing key.
 - Features must be tested against the minimum supported Android API; newer visual effects must degrade gracefully on older devices.
 
+## Current milestone — 3.0.0: measured responsive watch-face layouts
+
+**Status: In progress — existing PR #29; not released**
+
+- Measure portrait and landscape content bounds for each of the 56 HTML Canvas watch faces instead of relying on a single generic fit.
+- Position each face using its measured geometry and available viewport, preserving a clear safe area for date labels and Settings controls.
+- Keep face identity, active palette, all 28 palettes, the Material 3 Expressive Settings/update experience, and the Android bridge intact.
+- Add a Playwright-based bounds-regeneration helper with validation and atomic file replacement.
+- Run responsive regression checks for all 56 faces across 13 compact, portrait, landscape, square, and high-resolution viewports.
+- Keep Android 4.0.4 (API 15)+ support, Java 8 source compatibility, and legacy v1 APK signing.
+- Bump versionCode to 16 and versionName to 3.0.0. Mark the milestone published only after Android CI passes and the automatic main-push release workflow uploads app-release.apk.
 ## Milestones
 
 ### 0.4.0 — Legacy interaction and lifecycle reliability
