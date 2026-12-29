@@ -1,11 +1,11 @@
-## 3.0.0 — pending release (not published)
+## 3.0.0 — published on 29 December 2026
 
 - Add individually measured portrait and landscape content bounds for all 56 HTML Canvas watch faces, then fit and position each face against the available viewport.
 - Reserve safe areas for the date label and Settings controls to reduce clipping and overlap across compact, portrait, landscape, square, and high-resolution screens.
 - Add a Playwright-based measurement helper with bounds validation and atomic HTML replacement.
 - Expand responsive regression checks to cover all 56 faces across 13 representative viewport sizes.
 - Preserve the 28 color palettes, active appearance settings, Android bridge, Android 4.0.4 (API 15)+ minimum, Java 8 source compatibility, and legacy v1 APK signing.
-- Prepare the v3.0.0 release metadata (versionCode 16); this entry remains pending until the signed GitHub Release and app-release.apk are verified.
+- Set versionCode 16 and versionName 3.0.0. Android CI and the Publish GitHub Release workflow succeeded; the published GitHub Release includes the signed app-release.apk.
 # Changelog
 
 ## 2.0.3
