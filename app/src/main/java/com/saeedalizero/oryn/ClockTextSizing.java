@@ -10,18 +10,39 @@ public final class ClockTextSizing {
      * Returns a reduced text size when measured text is wider than its available width.
      * The minimum size is a readability floor; callers may still need to handle extremely
      * narrow layouts where that floor cannot fit.
+     *
+     * Non-finite values are treated as invalid measurements so NaN or infinity never reaches
+     * a Canvas or TextView text-size API.
      */
     public static float fittedTextSize(float preferredSize, float measuredWidth,
                                        float availableWidth, float minimumSize) {
-        if (preferredSize <= 0f || measuredWidth <= 0f || availableWidth <= 0f) {
-            return Math.max(0f, preferredSize);
-        }
-        if (measuredWidth <= availableWidth) {
-            return preferredSize;
+        if (!isFinite(preferredSize)) {
+            return 0f;
         }
 
-        float safeMinimum = Math.min(preferredSize, Math.max(0f, minimumSize));
-        float scaledSize = preferredSize * availableWidth / measuredWidth;
-        return Math.max(safeMinimum, Math.min(preferredSize, scaledSize));
+        float safePreferredSize = Math.max(0f, preferredSize);
+        if (safePreferredSize <= 0f) {
+            return safePreferredSize;
+        }
+
+        if (!isFinite(measuredWidth) || !isFinite(availableWidth)
+                || measuredWidth <= 0f || availableWidth <= 0f) {
+            return safePreferredSize;
+        }
+        if (measuredWidth <= availableWidth) {
+            return safePreferredSize;
+        }
+
+        float safeMinimum = isFinite(minimumSize)
+                ? Math.min(safePreferredSize, Math.max(0f, minimumSize))
+                : 0f;
+        // Divide first: measuredWidth is greater than availableWidth here, so the ratio is
+        // bounded by 1 and cannot overflow an otherwise valid preferred text size.
+        float scaledSize = safePreferredSize * (availableWidth / measuredWidth);
+        return Math.max(safeMinimum, Math.min(safePreferredSize, scaledSize));
+    }
+
+    private static boolean isFinite(float value) {
+        return !Float.isNaN(value) && !Float.isInfinite(value);
     }
 }
